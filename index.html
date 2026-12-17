@@ -948,6 +948,8 @@
   var blurUp = document.createElement('canvas');
 
   var sourceImg = null;
+  var frameSampleImg = null;
+  var isSampleMode = false;
   var hasImage = false;
   var fileName = '';
   var fileSizeKB = 0;
@@ -1201,6 +1203,16 @@
   }
 
   function loadSample() {
+    isSampleMode = true;
+    if (!frameSampleImg) {
+      var fi = new Image();
+      fi.onload = function () {
+        frameSampleImg = fi;
+        frameBgCacheKey = '';
+        if (mode === 'frame' && isSampleMode) renderFramePreview();
+      };
+      fi.src = 'sample-frame.jpg';
+    }
     var img = new Image();
     img.onload = function () {
       exifInfo = { container: 'jpeg', hasExif: false, make: '', model: '', dateTime: '', gps: null };
@@ -1234,6 +1246,7 @@
       var img = new Image();
       img.onload = function () {
         URL.revokeObjectURL(url);
+        isSampleMode = false;
         fileName = name || 'photo.jpg';
         fileSizeKB = Math.round((file.size || 0) / 1024);
         setSource(img);
@@ -1681,15 +1694,21 @@
     }
   }
 
+  function frameSource() { return (isSampleMode && frameSampleImg) ? frameSampleImg : sourceImg; }
+  function frameW() { var im = frameSource(); return im ? (im.naturalWidth || im.width) : 0; }
+  function frameH() { var im = frameSource(); return im ? (im.naturalHeight || im.height) : 0; }
+
   function drawPlainOriginal() {
     var cw = canvas.width, ch = canvas.height;
     ctx.clearRect(0, 0, cw, ch);
     ctx.fillStyle = '#101014';
     ctx.fillRect(0, 0, cw, ch);
-    var w = srcW(), h = srcH();
+    var im = (mode === 'frame') ? frameSource() : sourceImg;
+    var w = (mode === 'frame') ? frameW() : srcW();
+    var h = (mode === 'frame') ? frameH() : srcH();
     var fit = Math.min(cw / w, ch / h);
     var dw = w * fit, dh = h * fit;
-    ctx.drawImage(sourceImg, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+    ctx.drawImage(im, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
   }
 
   /* =========================================================
@@ -1697,6 +1716,7 @@
      ========================================================= */
   function renderFramePreview() {
     if (!hasImage) return;
+    var fImg = frameSource();
     var size = RATIOS[frameRatio];
     var cw = size[0], ch = size[1];
     if (canvas.width !== cw || canvas.height !== ch) {
@@ -1704,8 +1724,8 @@
       canvas.height = ch;
     }
 
-    var w = srcW(), h = srcH();
-    var key = frameRatio + '|' + frameBg + '|' + w + 'x' + h;
+    var w = frameW(), h = frameH();
+    var key = frameRatio + '|' + frameBg + '|' + (isSampleMode && frameSampleImg ? 'fs' : 'src') + '|' + w + 'x' + h;
     if (key !== frameBgCacheKey) {
       frameBgCache.width = cw;
       frameBgCache.height = ch;
@@ -1728,7 +1748,7 @@
         sctx.imageSmoothingQuality = 'high';
         var cover = Math.max(tw / w, th / h);
         var dw2 = w * cover, dh2 = h * cover;
-        sctx.drawImage(sourceImg, (tw - dw2) / 2, (th - dh2) / 2, dw2, dh2);
+        sctx.drawImage(fImg, (tw - dw2) / 2, (th - dh2) / 2, dw2, dh2);
         bg.imageSmoothingEnabled = true;
         bg.imageSmoothingQuality = 'high';
         bg.drawImage(small, 0, 0, cw, ch);
@@ -1760,7 +1780,7 @@
     frameOffsetX = dx - (cw - dw) / 2;
     frameOffsetY = dy - (ch - dh) / 2;
 
-    ctx.drawImage(sourceImg, dx, dy, dw, dh);
+    ctx.drawImage(fImg, dx, dy, dw, dh);
     syncSafezone();
     requestAnimationFrame(syncSafezone);
   }
