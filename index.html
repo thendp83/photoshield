@@ -1862,6 +1862,7 @@
       updateSzToggle();
       renderFramePreview();
     }
+    updateHeaderChip();
   }
 
   /* =========================================================
@@ -1883,6 +1884,18 @@
     return kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB';
   }
 
+  function activeFileName() {
+    if (isSampleMode) {
+      if (mode === 'frame' && frameSampleImg) return (lang === 'ko') ? '예시-화보.jpg' : 'sample-editorial.jpg';
+      return (lang === 'ko') ? '예시-자동차.jpg' : 'sample-car.jpg';
+    }
+    return fileName || 'photo.jpg';
+  }
+  function activeFileKB() {
+    if (isSampleMode && mode === 'frame' && frameSampleImg) return 163;
+    return fileSizeKB;
+  }
+
   function updateHeaderChip() {
     if (!hasImage) {
       fileChip.classList.add('hidden');
@@ -1890,8 +1903,8 @@
       return;
     }
     fileChip.classList.remove('hidden');
-    var parts = [fileName || 'photo.jpg'];
-    var sz = sizeLabel(fileSizeKB);
+    var parts = [activeFileName()];
+    var sz = sizeLabel(activeFileKB());
     if (sz) parts.push(sz);
     if (edited) parts.push(t('edited'));
     fileChip.textContent = parts.join(' · ');
@@ -1905,9 +1918,9 @@
       footStat.textContent = '';
       return;
     }
-    footName.textContent = fileName || 'photo.jpg';
+    footName.textContent = activeFileName();
     var parts = [];
-    var sz = sizeLabel(fileSizeKB);
+    var sz = sizeLabel(activeFileKB());
     if (sz) parts.push(sz);
     parts.push(edited ? t('edited') : t('badgeShort'));
     footStat.textContent = parts.join(' · ');
