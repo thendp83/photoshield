@@ -1201,12 +1201,23 @@
   }
 
   function loadSample() {
-    var c = createSamplePhoto();
-    exifInfo = { container: 'png', hasExif: false, make: '', model: '', dateTime: '', gps: null };
-    fileName = (lang === 'ko') ? '예시-번호판.jpg' : 'sample-license-plate.jpg';
-    fileSizeKB = 2480;
-    setSource(c);
-    toast(t('toastSample'));
+    var img = new Image();
+    img.onload = function () {
+      exifInfo = { container: 'jpeg', hasExif: false, make: '', model: '', dateTime: '', gps: null };
+      fileName = (lang === 'ko') ? '예시-자동차.jpg' : 'sample-car.jpg';
+      fileSizeKB = 254;
+      setSource(img);
+      toast(t('toastSample'));
+    };
+    img.onerror = function () {
+      var c = createSamplePhoto();
+      exifInfo = { container: 'png', hasExif: false, make: '', model: '', dateTime: '', gps: null };
+      fileName = (lang === 'ko') ? '예시-번호판.jpg' : 'sample-license-plate.jpg';
+      fileSizeKB = 2480;
+      setSource(c);
+      toast(t('toastSample'));
+    };
+    img.src = 'sample.jpg';
   }
 
   function handleFile(file) {
