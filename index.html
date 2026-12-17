@@ -393,10 +393,11 @@
   .privacy-box p.body{margin:0;font-size:12.3px;line-height:1.78;color:var(--muted);max-width:88ch}
 
   .foot{
-    margin-top:30px;padding-top:16px;border-top:1px solid var(--line);
-    display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;
-    font-size:11.3px;color:var(--muted-2);
+    margin-top:30px;padding-top:18px;border-top:1px solid var(--line);
+    display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;
+    font-size:11.3px;line-height:1.5;color:var(--muted-2);
   }
+  .foot-brand{font-weight:650;color:var(--muted)}
 
   /* toast */
   .toast{
@@ -733,7 +734,7 @@
   </div>
 
   <div class="foot">
-    <span>© 2026 PhotoShield</span>
+    <span class="foot-brand">© 2026 PhotoShield</span>
     <span data-i18n="footNote">Free photo mosaic &amp; metadata remover · no account needed</span>
     <span data-i18n="footMade">All processing happens on your device</span>
   </div>
