@@ -1,9 +1,9 @@
-# PhotoShield
+# GuardPix
 
 Free, browser-based photo privacy editor: mosaic, blur or mask faces, licence plates and
 addresses, then save a clean JPEG with **all EXIF and GPS metadata removed**.
 
-**Live:** https://thendp83.github.io/photoshield/
+**Live:** https://guardpix.pages.dev/ (GitHub Pages mirror: https://thendp83.github.io/photoshield/)
 
 ## What it does
 
