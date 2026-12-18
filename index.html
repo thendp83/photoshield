@@ -1566,18 +1566,38 @@
     updateHeaderChip();
   }
 
-  function pushHistory() {
+  /* History entries are offscreen canvas snapshots, not ImageData: drawing a
+     cross-origin photo into the canvas (the mini-app WebView does that with
+     sample.jpg) taints it, and getImageData() then throws SecurityError, which
+     used to leave the undo stack empty. drawImage() of a tainted canvas is
+     always allowed, so snapshots keep working there and skip the GPU->CPU read. */
+  function snapshotCanvas() {
+    var snap = document.createElement('canvas');
+    snap.width = canvas.width;
+    snap.height = canvas.height;
     try {
-      history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
-      if (history.length > HISTORY_MAX) history.shift();
-    } catch (e) {}
+      snap.getContext('2d').drawImage(canvas, 0, 0);
+    } catch (e) {
+      return null;
+    }
+    return snap;
+  }
+
+  function pushHistory() {
+    if (canvas.width < 2 || canvas.height < 2) return;
+    var snap = snapshotCanvas();
+    if (!snap) return;
+    history.push(snap);
+    while (history.length > HISTORY_MAX) history.shift();
   }
 
   function undoStroke() {
     if (!hasImage || mode !== 'privacy') return;
     if (history.length <= 1) { toast(t('toastUndone')); return; }
     history.pop();
-    ctx.putImageData(history[history.length - 1], 0, 0);
+    var prev = history[history.length - 1];
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (prev) ctx.drawImage(prev, 0, 0);
     if (history.length === 1) markEdited(false);
   }
 
@@ -1759,13 +1779,16 @@
     var data = null;
     try { data = baseCtx.getImageData(0, 0, w, h).data; } catch (e) { data = null; }
     if (!data) {
-      // Tainted/unreadable canvas fallback: blocky nearest-neighbour downscale.
+      // Tainted/unreadable canvas fallback: shrink with smoothing ON so each
+      // tile is the average of its block (like the pixel loop above), then blow
+      // it back up with smoothing OFF for crisp square tiles.
       var tw = Math.max(1, Math.ceil(w / block));
       var th = Math.max(1, Math.ceil(h / block));
       mosaicFallbackTmp.width = tw;
       mosaicFallbackTmp.height = th;
       var tctx = mosaicFallbackTmp.getContext('2d');
-      tctx.imageSmoothingEnabled = false;
+      tctx.imageSmoothingEnabled = true;
+      tctx.imageSmoothingQuality = 'medium';
       tctx.clearRect(0, 0, tw, th);
       try {
         tctx.drawImage(baseCanvas, 0, 0, w, h, 0, 0, tw, th);
