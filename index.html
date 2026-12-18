@@ -990,6 +990,7 @@
   var frameBgCache = document.createElement('canvas');
   var frameBgCacheKey = '';
   var privacySaved = null;
+  var privacySavedHistory = null;
   var mosaicCache = document.createElement('canvas');
   var mosaicCacheCtx = mosaicCache.getContext('2d');
   var mosaicCacheKey = '';
@@ -1282,6 +1283,7 @@
     sampleOpen.privacy = false;
     sampleOpen.frame = false;
     privacySaved = null;
+    privacySavedHistory = null;
     edited = false;
     frameOffsetX = 0;
     frameOffsetY = 0;
@@ -1313,6 +1315,7 @@
       sampleOpen.privacy = true;
       sourceImg = img;
       privacySaved = null;
+      privacySavedHistory = null;
       edited = false;
       zoom = 1; panX = 0; panY = 0;
       syncImageState();
@@ -2168,6 +2171,7 @@
       privacySaved.width = canvas.width;
       privacySaved.height = canvas.height;
       privacySaved.getContext('2d').drawImage(canvas, 0, 0);
+      privacySavedHistory = history;
     }
 
     mode = next;
@@ -2195,6 +2199,9 @@
         canvas.height = privacySaved.height;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(privacySaved, 0, 0);
+        history = privacySavedHistory || [];
+        privacySavedHistory = null;
+        if (!history.length) pushHistory();
         applyTransform();
         scheduleCacheWarm(30);
       } else {
