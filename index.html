@@ -123,6 +123,28 @@
   }
   .viewport.has-image #mainCanvas{cursor:none}
 
+  /* sample trial bar (only while a sample photo is on screen) */
+  .viewport.sample-mode{padding-top:62px}
+  @media(min-width:760px){.viewport.sample-mode{padding-top:66px}}
+  .sample-bar{
+    position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:14;
+    display:flex;align-items:center;gap:8px;padding:4px 4px 4px 13px;border-radius:999px;
+    background:rgba(255,255,255,.88);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+    border:1px solid rgba(255,255,255,.8);
+    box-shadow:0 12px 30px -14px rgba(16,17,20,.45),0 0 0 1px rgba(16,17,20,.05);
+    max-width:calc(100% - 20px);
+  }
+  .sample-bar.hidden{display:none}
+  .sb-tag{font-size:11px;font-weight:650;color:var(--muted);white-space:nowrap}
+  .sb-btn{
+    display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 15px;border-radius:999px;
+    border:0;background:var(--text);color:#fff;font-size:12.5px;font-weight:600;
+    cursor:pointer;white-space:nowrap;flex:0 0 auto;
+  }
+  .sb-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .sb-btn:active{opacity:.82}
+
   /* empty state */
   .empty{
     position:absolute;inset:10px;border-radius:12px;
@@ -173,6 +195,7 @@
     opacity:0;transition:opacity .14s,transform .14s;pointer-events:none;z-index:13;
   }
   .compare-chip.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .viewport.sample-mode .compare-chip{top:68px}
 
   /* safezone mockup overlay */
   .safezone{position:absolute;left:0;top:0;width:0;height:0;display:none;pointer-events:none;z-index:9;overflow:hidden;border-radius:1px;font-family:inherit;color:#fff}
@@ -239,9 +262,18 @@
   .tb-btn{
     position:relative;flex:0 0 auto;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-    width:54px;padding:6px 2px 5px;border:0;border-radius:11px;background:transparent;
+    width:50px;padding:6px 2px 5px;border:0;border-radius:11px;background:transparent;
     color:#3b3b44;font-size:9.5px;font-weight:600;letter-spacing:-.01em;
     cursor:pointer;transition:background .12s,color .12s;
+  }
+  .tb-btn>span{white-space:nowrap}
+  @media(max-width:430px){
+    .toolbar{gap:0;padding:5px}
+    .tb-btn{width:42px;padding:6px 1px 5px;font-size:9px;letter-spacing:-.02em}
+    .tb-div{margin:6px 2px}
+  }
+  @media(max-width:380px){
+    .tb-btn{width:38px;font-size:8.5px}
   }
   .tb-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
   .tb-btn.active{background:var(--accent-soft);color:var(--accent)}
@@ -471,6 +503,14 @@
       <div class="viewport" id="viewport">
         <canvas id="mainCanvas" aria-label="Photo canvas"></canvas>
 
+        <div class="sample-bar hidden" id="sampleBar">
+          <span class="sb-tag" data-i18n="sampleTag">Sample</span>
+          <button type="button" class="sb-btn" id="sampleUploadBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4.5"/><path d="m7.4 9.1 4.6-4.6 4.6 4.6"/><path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
+            <span data-i18n="uploadMyPhoto">Upload My Photo</span>
+          </button>
+        </div>
+
         <div class="empty" id="emptyState">
           <div class="empty-icon">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.4"/><circle cx="8.6" cy="9.8" r="1.5"/><path d="m4 16.6 4.3-4.1a1.6 1.6 0 0 1 2.2 0l3 2.9M14 14.6l1.9-1.8a1.6 1.6 0 0 1 2.2 0l2.4 2.3"/></svg>
@@ -553,6 +593,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h9.5a5.5 5.5 0 0 1 0 11H9"/><path d="M8 5.5 4 9.5l4 4"/></svg>
             <span data-i18n="tUndo">Undo</span>
           </button>
+          <button type="button" class="tb-btn" id="tbReset" data-i18n-title="tReset">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5v5h5"/><path d="M4.6 9.4a8 8 0 1 1 .5 6.4"/></svg>
+            <span data-i18n="tReset">Reset</span>
+          </button>
           <button type="button" class="tb-btn" id="tbCompare" data-i18n-title="tCompare">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.4"/><path d="M12 4.6v14.8"/><path d="M3.4 6.9a2.3 2.3 0 0 1 2.3-2.3H12v14.8H5.7a2.3 2.3 0 0 1-2.3-2.3V6.9Z" fill="currentColor" fill-opacity=".16" stroke="none"/></svg>
             <span data-i18n="tCompare">Compare</span>
@@ -608,10 +652,6 @@
               <input type="range" id="blurRange" min="0" max="100" value="60">
             </div>
             <p class="hint" data-i18n="brushHint">Drag over the photo to hide that area.</p>
-            <button type="button" class="btn-ghost" id="resetBtn" style="margin-top:2px">
-              <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M4 4.5v5h5"/><path d="M4.6 9.4a8 8 0 1 1 .5 6.4"/></svg>
-              <span data-i18n="resetBtn">Reset edits</span>
-            </button>
           </div>
 
           <div class="divider" style="margin:14px 0"></div>
@@ -757,7 +797,8 @@
       dropTitle: 'Drop a photo to start',
       dropSub: 'JPG · PNG · WebP — nothing leaves your device',
       choose: 'Choose photo', sample: 'Try with sample photo',
-      tMosaic: 'Mosaic', tBlur: 'Blur', tMask: 'Mask', tUndo: 'Undo', tCompare: 'Compare', tZoom: 'Zoom',
+      uploadMyPhoto: 'Upload My Photo', sampleTag: 'Sample',
+      tMosaic: 'Mosaic', tBlur: 'Blur', tMask: 'Mask', tUndo: 'Undo', tReset: 'Reset', tCompare: 'Compare', tZoom: 'Zoom',
       original: 'Original',
       toolkit: 'Privacy Toolkit', frameTitle: 'SNS Frame',
       segPrivacy: 'Privacy', segFrame: 'Frame',
@@ -781,6 +822,7 @@
       toastBadImage: 'That file could not be opened. Try a JPG or PNG.',
       toastHeic: 'HEIC photos open in Safari only. Please use a JPG.',
       toastSample: 'Sample loaded — brush over the licence plate',
+      toastSampleFrame: 'Sample editorial loaded — try the ratios and margins',
       toastReset: 'Reset to the original',
       edited: 'Edited', noFile: 'No photo loaded',
       featTitle: 'Why people trust PhotoShield',
@@ -816,7 +858,8 @@
       dropTitle: '사진을 끌어다 놓으세요',
       dropSub: 'JPG · PNG · WebP — 서버로 전송되지 않습니다',
       choose: '사진 선택', sample: '예시 사진으로 체험',
-      tMosaic: '모자이크', tBlur: '블러', tMask: '가리기', tUndo: '취소', tCompare: '비교', tZoom: '확대',
+      uploadMyPhoto: '내 사진 올리기', sampleTag: '예시 사진',
+      tMosaic: '모자이크', tBlur: '블러', tMask: '가리기', tUndo: '이전 단계', tReset: '편집 초기화', tCompare: '비교', tZoom: '확대',
       original: '원본',
       toolkit: '프라이버시 도구', frameTitle: 'SNS 여백 · 세이프존',
       segPrivacy: '가리기', segFrame: '여백',
@@ -840,6 +883,7 @@
       toastBadImage: '이 파일은 열 수 없어요. JPG나 PNG를 써 주세요.',
       toastHeic: 'HEIC 사진은 Safari에서만 열려요. JPG로 바꿔 주세요.',
       toastSample: '예시 사진을 불러왔어요 — 번호판을 문질러 보세요',
+      toastSampleFrame: '예시 화보를 불러왔어요 — 비율과 여백을 조절해 보세요',
       toastReset: '원본으로 되돌렸어요',
       edited: '편집됨', noFile: '불러온 사진 없음',
       featTitle: 'PhotoShield를 믿고 쓰는 이유',
@@ -889,6 +933,8 @@
   var uploadBtn = $('uploadBtn');
   var chooseBtn = $('chooseBtn');
   var sampleBtn = $('sampleBtn');
+  var sampleBar = $('sampleBar');
+  var sampleUploadBtn = $('sampleUploadBtn');
   var fileChip = $('fileChip');
   var footName = $('footName');
   var footStat = $('footStat');
@@ -897,6 +943,7 @@
   var tbBlur = $('tbBlur');
   var tbMask = $('tbMask');
   var tbUndo = $('tbUndo');
+  var tbReset = $('tbReset');
   var tbCompare = $('tbCompare');
   var tbZoom = $('tbZoom');
   var zoomBadge = $('zoomBadge');
@@ -922,7 +969,6 @@
   var mdCam = $('mdCam');
   var mdTaken = $('mdTaken');
   var saveBtn = $('saveBtn');
-  var resetBtn = $('resetBtn');
   var frameScaleRange = $('frameScaleRange');
   var frameScaleVal = $('frameScaleVal');
   var padRange = $('padRange');
@@ -949,7 +995,9 @@
 
   var sourceImg = null;
   var frameSampleImg = null;
-  var isSampleMode = false;
+  var carSampleImg = null;
+  var userPhotoLoaded = false;
+  var sampleOpen = { privacy: false, frame: false };
   var hasImage = false;
   var fileName = '';
   var fileSizeKB = 0;
@@ -1026,6 +1074,7 @@
     updateMetaUI();
     updateHeaderChip();
     updateZoomBadge();
+    updateSampleBar();
     if (hasImage && mode === 'frame') syncSafezone();
   }
 
@@ -1175,9 +1224,52 @@
   /* =========================================================
      7. Image loading
      ========================================================= */
+  function sampleActive() {
+    if (userPhotoLoaded) return false;
+    return (mode === 'frame') ? !!sampleOpen.frame : !!sampleOpen.privacy;
+  }
+  function frameSampleActive() {
+    return !userPhotoLoaded && !!sampleOpen.frame && !!(sampleFrameUsesCar() ? carSampleImg : frameSampleImg);
+  }
+  function sampleFrameUsesCar() {
+    return frameRatio === '16:9';
+  }
+  function modeHasImage(m) {
+    if (userPhotoLoaded) return !!sourceImg;
+    if (m === 'frame') return !!sampleOpen.frame && !!(sampleFrameUsesCar() ? carSampleImg : frameSampleImg);
+    return !!sampleOpen.privacy && !!sourceImg;
+  }
+
+  function updateSampleBar() {
+    var show = hasImage && sampleActive();
+    sampleBar.classList.toggle('hidden', !show);
+    viewport.classList.toggle('sample-mode', show);
+  }
+
+  function syncImageState() {
+    hasImage = modeHasImage(mode);
+    emptyState.classList.toggle('hide', hasImage);
+    viewport.classList.toggle('has-image', hasImage);
+    saveBtn.disabled = !hasImage;
+    if (!hasImage) {
+      canvas.width = 1;
+      canvas.height = 1;
+      ctx.clearRect(0, 0, 1, 1);
+      history = [];
+      safezone.classList.remove('visible');
+    }
+    updateToolAvailability();
+    updateHeaderChip();
+    updateMetaUI();
+    updateZoomBadge();
+    updateSampleBar();
+  }
+
   function setSource(img) {
     sourceImg = img;
-    hasImage = true;
+    userPhotoLoaded = true;
+    sampleOpen.privacy = false;
+    sampleOpen.frame = false;
     privacySaved = null;
     edited = false;
     frameOffsetX = 0;
@@ -1185,13 +1277,11 @@
     frameScale = 100;
     frameScaleRange.value = '100';
     frameScaleVal.textContent = '100%';
+    syncRangeFill(frameScaleRange);
     frameBgCacheKey = '';
     zoom = 1; panX = 0; panY = 0;
 
-    emptyState.classList.add('hide');
-    viewport.classList.add('has-image');
-    saveBtn.disabled = false;
-    updateToolAvailability();
+    syncImageState();
 
     if (mode === 'frame') renderFramePreview();
     else renderPrivacyBase();
@@ -1203,33 +1293,90 @@
   }
 
   function loadSample() {
-    isSampleMode = true;
-    if (!frameSampleImg) {
-      var fi = new Image();
-      fi.onload = function () {
-        frameSampleImg = fi;
-        frameBgCacheKey = '';
-        if (mode === 'frame' && isSampleMode) renderFramePreview();
-      };
-      fi.src = 'sample-frame.jpg';
-    }
-    var img = new Image();
-    img.onload = function () {
-      exifInfo = { container: 'jpeg', hasExif: false, make: '', model: '', dateTime: '', gps: null };
-      fileName = (lang === 'ko') ? '예시-자동차.jpg' : 'sample-car.jpg';
-      fileSizeKB = 254;
-      setSource(img);
+    if (mode === 'frame') { loadFrameSample(); return; }
+
+    var apply = function (img, name, kb, kind) {
+      exifInfo = { container: kind, hasExif: false, make: '', model: '', dateTime: '', gps: null };
+      fileName = name;
+      fileSizeKB = kb;
+      sampleOpen.privacy = true;
+      sourceImg = img;
+      privacySaved = null;
+      edited = false;
+      zoom = 1; panX = 0; panY = 0;
+      syncImageState();
+      if (mode === 'privacy') { renderPrivacyBase(); applyTransform(); }
+      updateHeaderChip();
+      updateMetaUI();
+      updateZoomBadge();
       toast(t('toastSample'));
     };
+
+    var carName = (lang === 'ko') ? '예시-자동차.jpg' : 'sample-car.jpg';
+    ensureCarSample(function (img, kind) {
+      apply(img, carName, 254, kind || 'jpeg');
+    });
+  }
+
+  /* The car photo is used by the mosaic tab and by the landscape 16:9 frame. */
+  function ensureCarSample(cb) {
+    if (carSampleImg) { cb(carSampleImg, 'jpeg'); return; }
+    var img = new Image();
+    img.onload = function () { carSampleImg = img; cb(img, 'jpeg'); };
     img.onerror = function () {
       var c = createSamplePhoto();
-      exifInfo = { container: 'png', hasExif: false, make: '', model: '', dateTime: '', gps: null };
-      fileName = (lang === 'ko') ? '예시-번호판.jpg' : 'sample-license-plate.jpg';
-      fileSizeKB = 2480;
-      setSource(c);
-      toast(t('toastSample'));
+      carSampleImg = c;
+      cb(c, 'png');
     };
     img.src = 'sample.jpg';
+  }
+
+  /* The editorial portrait used by the 4:5, 1:1 and 9:16 frames. */
+  function ensureEditorialSample(cb) {
+    if (frameSampleImg) { cb(frameSampleImg); return; }
+    var fi = new Image();
+    fi.onload = function () { frameSampleImg = fi; cb(fi); };
+    fi.onerror = function () { toast(t('toastBadImage')); };
+    fi.src = 'sample-frame.jpg';
+  }
+
+  function loadFrameSample() {
+    var finish = function () {
+      sampleOpen.frame = true;
+      edited = false;
+      frameOffsetX = 0;
+      frameOffsetY = 0;
+      frameScale = 100;
+      frameScaleRange.value = '100';
+      frameScaleVal.textContent = '100%';
+      syncRangeFill(frameScaleRange);
+      frameBgCacheKey = '';
+      syncImageState();
+      if (mode === 'frame') { updateSzToggle(); renderFramePreview(); }
+      updateHeaderChip();
+      updateMetaUI();
+      toast(t('toastSampleFrame'));
+    };
+
+    if (sampleFrameUsesCar()) ensureCarSample(function () { finish(); });
+    else ensureEditorialSample(function () { finish(); });
+  }
+
+  /* Redraws the frame with whichever sample the current ratio needs, loading it if it is not here yet. */
+  function renderFrameSampleAware() {
+    if (!hasImage) return;
+    if (!userPhotoLoaded && sampleOpen.frame) {
+      if (sampleFrameUsesCar() && !carSampleImg) {
+        ensureCarSample(function () { renderFramePreview(); updateHeaderChip(); });
+        return;
+      }
+      if (!sampleFrameUsesCar() && !frameSampleImg) {
+        ensureEditorialSample(function () { renderFramePreview(); updateHeaderChip(); });
+        return;
+      }
+    }
+    renderFramePreview();
+    updateHeaderChip();
   }
 
   function handleFile(file) {
@@ -1246,7 +1393,6 @@
       var img = new Image();
       img.onload = function () {
         URL.revokeObjectURL(url);
-        isSampleMode = false;
         fileName = name || 'photo.jpg';
         fileSizeKB = Math.round((file.size || 0) / 1024);
         setSource(img);
@@ -1425,6 +1571,7 @@
   }
 
   function markEdited(flag) {
+    if (!hasImage) return;
     if (edited === flag) return;
     edited = flag;
     updateHeaderChip();
@@ -1521,6 +1668,13 @@
     try { data = baseCtx.getImageData(gx0, gy0, gw, gh).data; } catch (e) { return; }
     var r2 = r * r;
 
+    // Tiles are whole blocks, so painting them unclipped spills past the brush circle.
+    // Clip to the circle itself: inside it becomes mosaic, outside stays the original.
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.clip();
+
     for (var by = gy0; by < gy1; by += block) {
       for (var bx = gx0; bx < gx1; bx += block) {
         var bw = Math.min(block, canvas.width - bx);
@@ -1528,8 +1682,10 @@
         if (bw <= 0 || bh <= 0) continue;
         if (bx + bw > gx1 || by + bh > gy1) continue;
 
-        var cx = bx + bw / 2, cy = by + bh / 2;
-        var ddx = cx - x, ddy = cy - y;
+        // Paint a tile when any part of it falls inside the circle; the clip trims the rest.
+        var nx = Math.max(bx, Math.min(x, bx + bw));
+        var ny = Math.max(by, Math.min(y, by + bh));
+        var ddx = nx - x, ddy = ny - y;
         if (ddx * ddx + ddy * ddy > r2) continue;
 
         var tr = 0, tg = 0, tb = 0, cnt = 0;
@@ -1546,6 +1702,8 @@
         ctx.fillRect(bx, by, bw, bh);
       }
     }
+
+    ctx.restore();
   }
 
   function boxBlurPass(src, dst, w, h, rad, horiz) {
@@ -1694,7 +1852,12 @@
     }
   }
 
-  function frameSource() { return (isSampleMode && frameSampleImg) ? frameSampleImg : sourceImg; }
+  function frameSource() {
+    if (!userPhotoLoaded && sampleOpen.frame) {
+      return sampleFrameUsesCar() ? carSampleImg : frameSampleImg;
+    }
+    return sourceImg;
+  }
   function frameW() { var im = frameSource(); return im ? (im.naturalWidth || im.width) : 0; }
   function frameH() { var im = frameSource(); return im ? (im.naturalHeight || im.height) : 0; }
 
@@ -1717,6 +1880,7 @@
   function renderFramePreview() {
     if (!hasImage) return;
     var fImg = frameSource();
+    if (!fImg) return;
     var size = RATIOS[frameRatio];
     var cw = size[0], ch = size[1];
     if (canvas.width !== cw || canvas.height !== ch) {
@@ -1725,7 +1889,8 @@
     }
 
     var w = frameW(), h = frameH();
-    var key = frameRatio + '|' + frameBg + '|' + (isSampleMode && frameSampleImg ? 'fs' : 'src') + '|' + w + 'x' + h;
+    var srcKey = userPhotoLoaded ? 'src' : (sampleFrameUsesCar() ? 'car' : 'fs');
+    var key = frameRatio + '|' + frameBg + '|' + srcKey + '|' + w + 'x' + h;
     if (key !== frameBgCacheKey) {
       frameBgCache.width = cw;
       frameBgCache.height = ch;
@@ -1816,17 +1981,19 @@
      ========================================================= */
   function updateToolAvailability() {
     var isPrivacy = (mode === 'privacy');
-    tbMosaic.disabled = !isPrivacy;
-    tbBlur.disabled = !isPrivacy;
-    tbMask.disabled = !isPrivacy;
-    tbUndo.disabled = !isPrivacy;
+    var on = isPrivacy && hasImage;
+    tbMosaic.disabled = !on;
+    tbBlur.disabled = !on;
+    tbMask.disabled = !on;
+    tbUndo.disabled = !on;
+    tbReset.disabled = !hasImage;
   }
 
   function setMode(next) {
     if (next === mode) return;
     finishStroke();
 
-    if (hasImage && mode === 'privacy') {
+    if (mode === 'privacy' && hasImage) {
       privacySaved = document.createElement('canvas');
       privacySaved.width = canvas.width;
       privacySaved.height = canvas.height;
@@ -1843,8 +2010,11 @@
     segPrivacy.classList.toggle('active', isPrivacy);
     segFrame.classList.toggle('active', !isPrivacy);
     inspTitle.textContent = t(isPrivacy ? 'toolkit' : 'frameTitle');
-    updateToolAvailability();
-    safezone.classList.toggle('visible', !isPrivacy && showSafezone && hasImage);
+    safezone.classList.remove('visible');
+
+    // Each tab shows a photo only when that tab has one: a sample opened in one tab
+    // does not carry over, while a photo the user uploaded is shared by both.
+    syncImageState();
 
     if (!hasImage) return;
 
@@ -1854,15 +2024,19 @@
         canvas.height = privacySaved.height;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(privacySaved, 0, 0);
+        applyTransform();
       } else {
         renderPrivacyBase();
+        applyTransform();
       }
-      applyTransform();
     } else {
       updateSzToggle();
-      renderFramePreview();
+      renderFrameSampleAware();
+      syncSafezone();
     }
     updateHeaderChip();
+    updateMetaUI();
+    updateZoomBadge();
   }
 
   /* =========================================================
@@ -1885,14 +2059,18 @@
   }
 
   function activeFileName() {
-    if (isSampleMode) {
-      if (mode === 'frame' && frameSampleImg) return (lang === 'ko') ? '예시-화보.jpg' : 'sample-editorial.jpg';
-      return (lang === 'ko') ? '예시-자동차.jpg' : 'sample-car.jpg';
+    if (!userPhotoLoaded) {
+      if (mode === 'frame' && sampleOpen.frame) {
+        return sampleFrameUsesCar()
+          ? ((lang === 'ko') ? '예시-자동차.jpg' : 'sample-car.jpg')
+          : ((lang === 'ko') ? '예시-화보.jpg' : 'sample-editorial.jpg');
+      }
+      if (mode === 'privacy' && sampleOpen.privacy) return (lang === 'ko') ? '예시-자동차.jpg' : 'sample-car.jpg';
     }
     return fileName || 'photo.jpg';
   }
   function activeFileKB() {
-    if (isSampleMode && mode === 'frame' && frameSampleImg) return 163;
+    if (!userPhotoLoaded && mode === 'frame' && sampleOpen.frame) return sampleFrameUsesCar() ? 254 : 163;
     return fileSizeKB;
   }
 
@@ -1935,7 +2113,14 @@
       set(mdDim, '—'); set(mdLoc, '—'); set(mdCam, '—'); set(mdTaken, '—');
       return;
     }
-    set(mdDim, srcW() + ' × ' + srcH());
+    var inFrame = (mode === 'frame');
+    set(mdDim, (inFrame ? frameW() : srcW()) + ' × ' + (inFrame ? frameH() : srcH()));
+    if (inFrame && sampleOpen.frame && !userPhotoLoaded) {
+      set(mdLoc, t('none'), false);
+      set(mdCam, t('unknown'), false);
+      set(mdTaken, t('unknown'), false);
+      return;
+    }
     if (exifInfo && exifInfo.gps) set(mdLoc, t('gps') + ' · ' + t('stripped'), true);
     else set(mdLoc, t('none'), false);
 
@@ -2199,6 +2384,7 @@
 
   uploadBtn.addEventListener('click', function () { fileInput.click(); });
   chooseBtn.addEventListener('click', function (e) { e.stopPropagation(); fileInput.click(); });
+  sampleUploadBtn.addEventListener('click', function (e) { e.stopPropagation(); fileInput.click(); });
   emptyState.addEventListener('click', function () { fileInput.click(); });
   sampleBtn.addEventListener('click', function (e) {
     e.stopPropagation();
@@ -2278,7 +2464,8 @@
   segPrivacy.addEventListener('click', function () { setMode('privacy'); });
   segFrame.addEventListener('click', function () { setMode('frame'); });
 
-  resetBtn.addEventListener('click', function () {
+  function resetAll() {
+    if (!hasImage) return;
     if (mode === 'privacy') {
       resetPrivacy();
     } else {
@@ -2286,10 +2473,13 @@
       frameScaleRange.value = '100';
       frameScaleVal.textContent = '100%';
       syncRangeFill(frameScaleRange);
-      renderFramePreview();
+      renderFrameSampleAware();
       toast(t('toastReset'));
     }
-  });
+  }
+
+  /* Undo (one step back) and Reset (everything) sit side by side in the floating bar. */
+  tbReset.addEventListener('click', resetAll);
 
   /* frame controls */
   var ratioBtns = panelFrame.querySelectorAll('[data-ratio]');
@@ -2301,7 +2491,7 @@
         showSafezone = true;
         updateSzToggle();
       }
-      renderFramePreview();
+      renderFrameSampleAware();
       markEdited(true);
     });
   });
