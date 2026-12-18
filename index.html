@@ -9,6 +9,16 @@
 <meta property="og:title" content="PhotoShield — Photo Mosaic &amp; Metadata Remover">
 <meta property="og:description" content="Hide faces, licence plates and addresses, then save a clean JPEG with zero metadata. All processing stays on your device.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://photoshield.pages.dev/">
+<meta property="og:site_name" content="PhotoShield">
+<meta property="og:image" content="https://photoshield.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://photoshield.pages.dev/">
 <style>
   :root{
     --bg:#f3f3f5;
@@ -402,6 +412,29 @@
   .card h3{margin:0 0 6px;font-size:13.5px;font-weight:660;letter-spacing:-.012em}
   .card p{margin:0;font-size:12.3px;line-height:1.68;color:var(--muted)}
 
+  /* ---------- guide ---------- */
+  .guide-wrap{margin-top:40px}
+  .guide-steps{list-style:none;margin:0 0 12px;padding:0;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow-sm);display:grid;grid-template-columns:1fr}
+  @media(min-width:760px){.guide-steps{grid-template-columns:repeat(3,1fr);margin-bottom:14px}}
+  .guide-steps li{display:flex;align-items:flex-start;gap:10px;padding:14px 16px}
+  @media(min-width:760px){.guide-steps li+li{border-left:1px solid var(--line-2)}}
+  @media(max-width:759px){.guide-steps li+li{border-top:1px solid var(--line-2)}}
+  .guide-step-n{flex:0 0 auto;width:21px;height:21px;margin-top:1px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);display:grid;place-items:center;font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}
+  .gs-txt b{display:block;margin-bottom:2px;font-size:12.6px;font-weight:660;letter-spacing:-.012em}
+  .gs-txt span{display:block;font-size:11.6px;line-height:1.55;color:var(--muted)}
+  .guide-grid{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:760px){.guide-grid{grid-template-columns:repeat(3,1fr);gap:14px}}
+  .guide-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 17px 16px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column}
+  .guide-top{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .guide-num{flex:0 0 auto;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .guide-card h3{margin:0;font-size:13.2px;font-weight:660;line-height:1.35;letter-spacing:-.012em}
+  .guide-lead{margin:0 0 11px;font-size:12.1px;line-height:1.68;color:var(--muted)}
+  .guide-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  .guide-list li{display:flex;align-items:flex-start;gap:7px;font-size:12.1px;line-height:1.62;color:#3a3a42}
+  .guide-list li>svg{width:13px;height:13px;flex:0 0 auto;margin-top:2.5px;stroke:var(--green);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .guide-list b{font-weight:660;color:var(--text);letter-spacing:-.01em}
+  .guide-tip{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line-2);font-size:11.4px;line-height:1.62;color:var(--muted-2)}
+
   .faq-wrap{margin-top:38px}
   .faq-list{border-top:1px solid var(--line)}
   details.faq{border-bottom:1px solid var(--line)}
@@ -752,6 +785,64 @@
     </article>
   </div>
 
+  <div class="guide-wrap">
+    <h2 class="sec-title" data-i18n="guideTitle">How to use it &amp; what to check first</h2>
+    <p class="sec-sub" data-i18n="guideSub">Thirty seconds of checking before a photo goes up beats an hour of cleaning up afterwards.</p>
+
+    <ol class="guide-steps">
+      <li>
+        <span class="guide-step-n">1</span>
+        <div class="gs-txt"><b data-i18n="s1t">Open a photo</b><span data-i18n="s1b">JPG, PNG or WebP, decoded on your own device</span></div>
+      </li>
+      <li>
+        <span class="guide-step-n">2</span>
+        <div class="gs-txt"><b data-i18n="s2t">Brush over what to hide</b><span data-i18n="s2b">Mosaic, blur or solid mask — switch whenever you like</span></div>
+      </li>
+      <li>
+        <span class="guide-step-n">3</span>
+        <div class="gs-txt"><b data-i18n="s3t">Save it clean</b><span data-i18n="s3b">A brand new JPEG with 0% location data</span></div>
+      </li>
+    </ol>
+
+    <div class="guide-grid">
+      <article class="guide-card">
+        <div class="guide-top"><span class="guide-num">01</span><h3 data-i18n="g1t">Before a used-car or marketplace listing</h3></div>
+        <p class="guide-lead" data-i18n="g1lead">One photo taken in your driveway can show your street, your door number and your habits. Check these four things first.</p>
+        <ul class="guide-list">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.3 4.3 4.4L19 6.9"/></svg><span><b data-i18n="g1a1k">The whole plate</b> <span data-i18n="g1a1">Hide every character, not just the last four digits — the rest still identifies the car and its region.</span></span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.3 4.3 4.4L19 6.9"/></svg><span><b data-i18n="g1a2k">The street behind it</b> <span data-i18n="g1a2">Building numbers, shoes by the door, the view out of the window and parcel boxes all point at your home.</span></span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.3 4.3 4.4L19 6.9"/></svg><span><b data-i18n="g1a3k">Dashboard and VIN</b> <span data-i18n="g1a3">If the odometer or the VIN plate is in frame, mask it together with the plate.</span></span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.3 4.3 4.4L19 6.9"/></svg><span><b data-i18n="g1a4k">Location data</b> <span data-i18n="g1a4">Saving here writes 0%. Sending the original file keeps the GPS tag inside it.</span></span></li>
+        </ul>
+        <p class="guide-tip" data-i18n="g1tip">The “send original” option in a marketplace chat keeps every metadata field. Send the file you saved here instead.</p>
+      </article>
+
+      <article class="guide-card">
+        <div class="guide-top"><span class="guide-num">02</span><h3 data-i18n="g2t">Kids and social posts: mosaic or blur?</h3></div>
+        <p class="guide-lead" data-i18n="g2lead">The test is not which one looks nicer but whether the cover can be undone.</p>
+        <ul class="guide-list">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.3 4.3 4.4L19 6.9"/></svg><span><b data-i18n="g2a1k">Mosaic</b> <span data-i18n="g2a1">Replaces the area with flat colour blocks, so the original texture is gone. Best for faces, name tags and school badges.</span></span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.3 4.3 4.4L19 6.9"/></svg><span><b data-i18n="g2a2k">Blur</b> <span data-i18n="g2a2">Keeps the mood, but a light blur can be partly reversed. Use it on backgrounds rather than faces.</span></span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.3 4.3 4.4L19 6.9"/></svg><span><b data-i18n="g2a3k">Mask</b> <span data-i18n="g2a3">Solid black. For documents, account numbers and anything that must be unreadable.</span></span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.3 4.3 4.4L19 6.9"/></svg><span><b data-i18n="g2a4k">Safe zone</b> <span data-i18n="g2a4">Reels and Shorts draw their interface over the bottom of the frame. Turn the overlay on and check where your subject sits.</span></span></li>
+        </ul>
+        <p class="guide-tip" data-i18n="g2tip">On a child’s photo the school or academy name in the background usually gives away more than the face. Scan the edges too.</p>
+      </article>
+
+      <article class="guide-card">
+        <div class="guide-top"><span class="guide-num">03</span><h3 data-i18n="g3t">EXIF metadata — why it has to be 0%</h3></div>
+        <p class="guide-lead" data-i18n="g3lead">Every photo file carries a hidden record of how and where it was taken.</p>
+        <ul class="guide-list">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.3 4.3 4.4L19 6.9"/></svg><span><b data-i18n="g3a1k">What it holds</b> <span data-i18n="g3a1">Camera and lens, aperture and shutter speed, the exact time, GPS coordinates and sometimes the name of the editing app.</span></span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.3 4.3 4.4L19 6.9"/></svg><span><b data-i18n="g3a2k">When it travels with you</b> <span data-i18n="g3a2">Email, AirDrop and cloud uploads carry the original file and its tags. Chat apps and social networks usually strip them for you.</span></span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.3 4.3 4.4L19 6.9"/></svg><span><b data-i18n="g3a3k">How to check</b> <span data-i18n="g3a3">On iPhone open the photo and tap the ⓘ, on Android check Details. An empty location and device line means it worked.</span></span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.3 4.3 4.4L19 6.9"/></svg><span><b data-i18n="g3a4k">What PhotoShield does</b> <span data-i18n="g3a4">The pixels are re-encoded into a new JPEG on save, so the metadata is not overwritten but absent from the file.</span></span></li>
+        </ul>
+        <p class="guide-tip" data-i18n="g3tip">Removing metadata is not compression. Resolution stays as it is; only the wrapper around the pixels is rebuilt.</p>
+      </article>
+    </div>
+  </div>
+
   <div class="faq-wrap">
     <h2 class="sec-title" data-i18n="faqTitle">Frequently asked questions</h2>
     <div class="faq-list">
@@ -846,6 +937,32 @@
       a5: '4:5 for the Instagram feed, 1:1 for squares, 9:16 for Reels, Shorts and TikTok, and 16:9 for YouTube. The safe-zone overlay shows where the platform’s own interface covers the image.',
       q6: 'Does it work on an iPhone?',
       a6: 'Yes, in Safari and Chrome. One finger draws, two fingers pinch to zoom and pan up to 4.5×. You only need an internet connection to open the page — once loaded, all editing and saving happen right on your device.',
+      guideTitle: 'How to use it & what to check first',
+      guideSub: 'Thirty seconds of checking before a photo goes up beats an hour of cleaning up afterwards.',
+      s1t: 'Open a photo', s1b: 'JPG, PNG or WebP, decoded on your own device',
+      s2t: 'Brush over what to hide', s2b: 'Mosaic, blur or solid mask — switch whenever you like',
+      s3t: 'Save it clean', s3b: 'A brand new JPEG with 0% location data',
+      g1t: 'Before a used-car or marketplace listing',
+      g1lead: 'One photo taken in your driveway can show your street, your door number and your habits. Check these four things first.',
+      g1a1k: 'The whole plate', g1a1: 'Hide every character, not just the last four digits — the rest still identifies the car and its region.',
+      g1a2k: 'The street behind it', g1a2: 'Building numbers, shoes by the door, the view out of the window and parcel boxes all point at your home.',
+      g1a3k: 'Dashboard and VIN', g1a3: 'If the odometer or the VIN plate is in frame, mask it together with the plate.',
+      g1a4k: 'Location data', g1a4: 'Saving here writes 0%. Sending the original file keeps the GPS tag inside it.',
+      g1tip: 'The “send original” option in a marketplace chat keeps every metadata field. Send the file you saved here instead.',
+      g2t: 'Kids and social posts: mosaic or blur?',
+      g2lead: 'The test is not which one looks nicer but whether the cover can be undone.',
+      g2a1k: 'Mosaic', g2a1: 'Replaces the area with flat colour blocks, so the original texture is gone. Best for faces, name tags and school badges.',
+      g2a2k: 'Blur', g2a2: 'Keeps the mood, but a light blur can be partly reversed. Use it on backgrounds rather than faces.',
+      g2a3k: 'Mask', g2a3: 'Solid black. For documents, account numbers and anything that must be unreadable.',
+      g2a4k: 'Safe zone', g2a4: 'Reels and Shorts draw their interface over the bottom of the frame. Turn the overlay on and check where your subject sits.',
+      g2tip: 'On a child’s photo the school or academy name in the background usually gives away more than the face. Scan the edges too.',
+      g3t: 'EXIF metadata — why it has to be 0%',
+      g3lead: 'Every photo file carries a hidden record of how and where it was taken.',
+      g3a1k: 'What it holds', g3a1: 'Camera and lens, aperture and shutter speed, the exact time, GPS coordinates and sometimes the name of the editing app.',
+      g3a2k: 'When it travels with you', g3a2: 'Email, AirDrop and cloud uploads carry the original file and its tags. Chat apps and social networks usually strip them for you.',
+      g3a3k: 'How to check', g3a3: 'On iPhone open the photo and tap the ⓘ, on Android check Details. An empty location and device line means it worked.',
+      g3a4k: 'What PhotoShield does', g3a4: 'The pixels are re-encoded into a new JPEG on save, so the metadata is not overwritten but absent from the file.',
+      g3tip: 'Removing metadata is not compression. Resolution stays as it is; only the wrapper around the pixels is rebuilt.',
       policyLead: 'Zero server uploads — all processing happens in your browser.',
       policyTitle: 'Privacy policy',
       policyBody: 'Your photo is never sent anywhere. It is loaded into this page, edited on a canvas, and the exported file is written by your browser itself. There is no upload endpoint, no account and no copy of your image on any server, so there is nothing that could leak. The only thing saved is the language you pick, kept in this browser’s local storage.',
@@ -907,6 +1024,32 @@
       a5: '인스타 피드 4:5, 정사각 1:1, 릴스·쇼츠·틱톡 9:16, 유튜브 16:9를 지원합니다. 세이프존을 켜면 플랫폼 화면이 사진을 어디까지 덮는지 보입니다.',
       q6: '아이폰에서도 되나요?',
       a6: '네, Safari와 Chrome에서 됩니다. 한 손가락으로 칠하고, 두 손가락으로 최대 4.5배까지 확대·이동할 수 있습니다. 처음 페이지를 열 때만 인터넷이 필요하고, 열린 뒤에는 서버 전송 없이 기기 안에서 바로 편집·저장됩니다.',
+      guideTitle: '사용 가이드 & 개인정보 체크리스트',
+      guideSub: '올리기 전 30초 점검이, 나중에 지우는 한 시간보다 낫습니다.',
+      s1t: '사진 불러오기', s1b: 'JPG·PNG·WebP, 기기 안에서만 열립니다',
+      s2t: '가릴 곳 칠하기', s2b: '모자이크·블러·가리기, 언제든 바꿔 칠합니다',
+      s3t: '깨끗하게 저장', s3b: '위치정보 0%의 새 JPEG',
+      g1t: '중고차·당근마켓에 올리기 전',
+      g1lead: '집 앞에서 찍은 사진 한 장에 동네와 현관 번지, 생활 습관까지 다 보입니다. 네 가지만 먼저 확인하세요.',
+      g1a1k: '번호판 전체', g1a1: '뒤 네 자리만이 아니라 앞 두 자리와 한글까지 가립니다. 남은 글자로도 차량과 지역이 특정됩니다.',
+      g1a2k: '집 배경', g1a2: '동 표찰, 현관 앞 신발, 창밖 풍경, 쌓인 택배 상자까지 집 위치를 알려 줍니다.',
+      g1a3k: '계기판·차대번호', g1a3: '주행거리나 VIN이 화면에 들어왔다면 번호판과 함께 가립니다.',
+      g1a4k: '위치정보', g1a4: '여기서 저장하면 0%. 원본 파일을 그대로 보내면 GPS가 따라갑니다.',
+      g1tip: '중고거래 채팅의 ‘원본 사진’ 전송은 촬영정보를 지우지 않습니다. 여기서 저장한 파일을 보내세요.',
+      g2t: '아이 사진·SNS에 올리기 전, 모자이크 vs 블러',
+      g2lead: '기준은 예쁜 쪽이 아니라 되돌릴 수 있느냐입니다.',
+      g2a1k: '모자이크', g2a1: '원본 무늬를 색 블록으로 바꿔 복원이 사실상 불가능합니다. 얼굴·명찰·교복 표찰에 맞습니다.',
+      g2a2k: '블러', g2a2: '분위기는 살지만 약하게 걸면 일부 복원될 수 있습니다. 배경용으로 쓰세요.',
+      g2a3k: '가리기', g2a3: '검정으로 완전히 덮습니다. 문서·계좌번호처럼 확실히 감춰야 할 때 씁니다.',
+      g2a4k: '세이프존', g2a4: '릴스·쇼츠는 아래쪽을 플랫폼 UI가 덮습니다. 켜 두고 피사체가 어디 걸리는지 보세요.',
+      g2tip: '아이 사진은 얼굴보다 배경의 학교·학원 이름이 더 위험합니다. 가장자리까지 한 번 훑어보세요.',
+      g3t: 'EXIF 메타데이터, 왜 0%여야 하나',
+      g3lead: '사진 파일에는 눈에 보이지 않는 촬영 기록이 함께 저장됩니다.',
+      g3a1k: '무엇이 들어 있나', g3a1: '카메라 기종과 렌즈, 조리개·셔터스피드, 촬영 시각, GPS 좌표, 때로는 편집 앱 이름까지.',
+      g3a2k: '언제 따라오나', g3a2: '이메일·에어드롭·클라우드로 원본을 보내면 그대로 따라갑니다. 카톡·인스타는 대개 지워 줍니다.',
+      g3a3k: '확인하는 법', g3a3: '아이폰은 사진 앱에서 ⓘ, 안드로이드는 상세정보에서 위치와 기기가 비어 있으면 성공입니다.',
+      g3a4k: 'PhotoShield는', g3a4: '저장할 때 픽셀을 새 JPEG으로 다시 인코딩합니다. 메타데이터가 지워지는 게 아니라 파일에 아예 없습니다.',
+      g3tip: '메타데이터 삭제는 화질 압축과 다릅니다. 해상도는 그대로 두고 껍데기만 새로 만듭니다.',
       policyLead: '서버 전송 0% — 모든 처리는 브라우저 안에서 끝납니다.',
       policyTitle: '개인정보처리방침',
       policyBody: '사진은 어디로도 전송되지 않습니다. 이 페이지 안에서 불러와 캔버스에서 편집하고, 저장 파일도 브라우저가 직접 만듭니다. 업로드 주소도, 계정도, 서버에 남는 사본도 없으니 유출될 것도 없습니다. 저장되는 설정은 선택한 언어 하나뿐이고, 그것도 이 브라우저의 로컬 저장소에만 남습니다.',
