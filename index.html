@@ -1001,7 +1001,9 @@
   var cacheWarmTimer = 0;
   var baseVersion = 0;
   var mosaicFallbackTmp = document.createElement('canvas');
-  var blurFallbackTmp = document.createElement('canvas');
+  var blurFallbackPad = document.createElement('canvas');
+  var blurFallbackChain = [document.createElement('canvas'), document.createElement('canvas')];
+  var canvasFilterBlurState = 0;
 
   var sourceImg = null;
   var frameSampleImg = null;
@@ -1917,26 +1919,160 @@
     return true;
   }
 
+  /* The photo taints the canvas, so getImageData throws and the blur cannot be
+     computed pixel by pixel. Only drawing is left, in two possible ways:
+       1. ctx.filter blur, but only where this browser really applies it (some
+          WKWebViews ignore the property and would draw the photo unblurred,
+          which for a privacy tool is worse than any artefact), with the photo's
+          edges repeated outward so the soft border never fades to transparent.
+       2. a halving cascade: shrink by 2 step by step (each step a proper low
+          pass, no aliasing), then grow back by 2 with smoothing. The composite
+          kernel is close to a Gaussian, and the 19x one-shot downscale that
+          produced visible mosaic tiles is gone. */
   function buildBlurFallback(w, h, rad, key) {
-    // Tainted/unreadable canvas fallback: downscale + smoothed upscale approximates the blur.
-    var f = Math.max(2, Math.round(rad * 0.75));
-    var tw = Math.max(1, Math.round(w / f));
-    var th = Math.max(1, Math.round(h / f));
-    blurFallbackTmp.width = tw;
-    blurFallbackTmp.height = th;
-    var tctx = blurFallbackTmp.getContext('2d');
-    tctx.imageSmoothingEnabled = true;
-    tctx.imageSmoothingQuality = 'high';
     try {
-      tctx.clearRect(0, 0, tw, th);
-      tctx.drawImage(baseCanvas, 0, 0, w, h, 0, 0, tw, th);
-      blurCache.width = w;
-      blurCache.height = h;
-      blurCacheCtx.imageSmoothingEnabled = true;
-      blurCacheCtx.imageSmoothingQuality = 'high';
-      blurCacheCtx.drawImage(blurFallbackTmp, 0, 0, tw, th, 0, 0, w, h);
-      blurCacheKey = key;
+      blurCacheKey = '';
+      if (buildBlurFallbackFilter(w, h, rad) || buildBlurFallbackCascade(w, h, rad)) blurCacheKey = key;
     } catch (e) { blurCacheKey = ''; }
+  }
+
+  /* One throwaway canvas decides whether ctx.filter is real here: if the filter
+     lands, the seam between black and white becomes grey and the far side stays
+     black. Checked once, then remembered. */
+  function canvasFilterBlurSupported() {
+    if (canvasFilterBlurState) return canvasFilterBlurState > 0;
+    canvasFilterBlurState = -1;
+    try {
+      var tsrc = document.createElement('canvas');
+      tsrc.width = 32; tsrc.height = 8;
+      var tsctx = tsrc.getContext('2d');
+      tsctx.fillStyle = '#000';
+      tsctx.fillRect(0, 0, 16, 8);
+      tsctx.fillStyle = '#fff';
+      tsctx.fillRect(16, 0, 16, 8);
+      var tdst = document.createElement('canvas');
+      tdst.width = 32; tdst.height = 8;
+      var tdctx = tdst.getContext('2d');
+      if (typeof tdctx.filter !== 'string') return false;
+      tdctx.filter = 'blur(4px)';
+      tdctx.drawImage(tsrc, 0, 0);
+      tdctx.filter = 'none';
+      var seam = tdctx.getImageData(15, 4, 1, 1).data[0];
+      var far = tdctx.getImageData(2, 4, 1, 1).data[0];
+      if (seam > 40 && seam < 215 && far < 120) canvasFilterBlurState = 1;
+    } catch (e) { canvasFilterBlurState = -1; }
+    return canvasFilterBlurState > 0;
+  }
+
+  function buildBlurFallbackFilter(w, h, rad) {
+    if (!canvasFilterBlurSupported()) return false;
+    var pad = Math.max(2, Math.ceil(rad * 2.5));
+    var pw = w + pad * 2, ph = h + pad * 2;
+    blurFallbackPad.width = pw;
+    blurFallbackPad.height = ph;
+    var pctx = blurFallbackPad.getContext('2d');
+    pctx.setTransform(1, 0, 0, 1, 0, 0);
+    pctx.globalAlpha = 1;
+    pctx.imageSmoothingEnabled = false;
+    pctx.clearRect(0, 0, pw, ph);
+    /* Centre plus the outermost row, column and four corners stretched outward. */
+    pctx.drawImage(baseCanvas, 0, 0, w, h, pad, pad, w, h);
+    pctx.drawImage(baseCanvas, 0, 0, w, 1, pad, 0, w, pad);
+    pctx.drawImage(baseCanvas, 0, h - 1, w, 1, pad, pad + h, w, pad);
+    pctx.drawImage(baseCanvas, 0, 0, 1, h, 0, pad, pad, h);
+    pctx.drawImage(baseCanvas, w - 1, 0, 1, h, pad + w, pad, pad, h);
+    pctx.drawImage(baseCanvas, 0, 0, 1, 1, 0, 0, pad, pad);
+    pctx.drawImage(baseCanvas, w - 1, 0, 1, 1, pad + w, 0, pad, pad);
+    pctx.drawImage(baseCanvas, 0, h - 1, 1, 1, 0, pad + h, pad, pad);
+    pctx.drawImage(baseCanvas, w - 1, h - 1, 1, 1, pad + w, pad + h, pad, pad);
+
+    blurCache.width = w;
+    blurCache.height = h;
+    var out = blurCacheCtx;
+    out.setTransform(1, 0, 0, 1, 0, 0);
+    out.globalAlpha = 1;
+    out.globalCompositeOperation = 'source-over';
+    out.imageSmoothingEnabled = true;
+    out.imageSmoothingQuality = 'high';
+    out.clearRect(0, 0, w, h);
+    out.filter = 'blur(' + Math.round(rad) + 'px)';
+    out.drawImage(blurFallbackPad, -pad, -pad);
+    out.filter = 'none';
+    return true;
+  }
+
+  function buildBlurFallbackCascade(w, h, rad) {
+    var chain = blurFallbackChain, li = 0;
+    var levels = [];
+    var src = baseCanvas, sw = w, sh = h;
+
+    function step(nw, nh) {
+      var c = chain[li];
+      li = 1 - li;
+      c.width = nw;
+      c.height = nh;
+      var cx = c.getContext('2d');
+      cx.setTransform(1, 0, 0, 1, 0, 0);
+      cx.globalAlpha = 1;
+      cx.globalCompositeOperation = 'source-over';
+      cx.imageSmoothingEnabled = true;
+      cx.imageSmoothingQuality = 'high';
+      cx.clearRect(0, 0, nw, nh);
+      /* Half-pixel nudge on alternate steps so the sampling grids of the steps
+         never line up and no periodic pattern can build up. */
+      var off = (levels.length % 2) ? 0.5 : 0;
+      cx.drawImage(src, 0, 0, sw, sh, off, off, nw, nh);
+      levels.push({ c: c, w: nw, h: nh });
+      src = c; sw = nw; sh = nh;
+    }
+
+    /* One down-and-up pair spreads the picture by roughly 0.72px, so how far it
+       has to shrink follows the radius. Halving gets most of the way and the
+       fraction left over becomes one last smaller step, which keeps the slider
+       from snapping between powers of two. */
+    var total = Math.max(1.15, rad / 0.72);
+    var halves = Math.max(0, Math.min(5, Math.floor(Math.log(total) / Math.LN2)));
+    var rest = total / Math.pow(2, halves);
+    for (var i = 0; i < halves; i++) {
+      var nw = Math.max(2, Math.round(sw / 2));
+      var nh = Math.max(2, Math.round(sh / 2));
+      if (nw * nh >= sw * sh) break;
+      step(nw, nh);
+    }
+    if (rest >= 1.06 && levels.length === halves) {
+      var fw = Math.max(2, Math.round(sw / rest));
+      var fh = Math.max(2, Math.round(sh / rest));
+      if (fw * fh < sw * sh) step(fw, fh);
+    }
+    if (!levels.length) return false;
+
+    /* Back up: each level doubles into the canvas of the level below it (the two
+       chain canvases alternate, so source and target are never the same one). */
+    for (var i = levels.length - 2; i >= 0; i--) {
+      var dst = levels[i];
+      var from = levels[i + 1];
+      var dctx = dst.c.getContext('2d');
+      dctx.setTransform(1, 0, 0, 1, 0, 0);
+      dctx.globalAlpha = 1;
+      dctx.globalCompositeOperation = 'source-over';
+      dctx.imageSmoothingEnabled = true;
+      dctx.imageSmoothingQuality = 'high';
+      dctx.clearRect(0, 0, dst.w, dst.h);
+      dctx.drawImage(from.c, 0, 0, from.w, from.h, 0, 0, dst.w, dst.h);
+    }
+
+    var top = levels[0];
+    blurCache.width = w;
+    blurCache.height = h;
+    var out = blurCacheCtx;
+    out.setTransform(1, 0, 0, 1, 0, 0);
+    out.globalAlpha = 1;
+    out.globalCompositeOperation = 'source-over';
+    out.imageSmoothingEnabled = true;
+    out.imageSmoothingQuality = 'high';
+    out.clearRect(0, 0, w, h);
+    out.drawImage(top.c, 0, 0, top.w, top.h, 0, 0, w, h);
+    return true;
   }
 
   function boxBlurRows(src, dst, w, rad, y0, y1) {
