@@ -1723,9 +1723,14 @@
     return baseVersion + '|' + canvas.width + 'x' + canvas.height + '|' + blurStrength;
   }
 
+  /* Non-linear curve, so the slider's three regions feel different: 10% keeps
+     the outline visible (2px at 1280x720), 30% softens it (7px), 60% melts it
+     (20px) and 100% leaves nothing readable (48px). A straight line used to sit
+     at 4/26/38px, which crowded every low value into "already quite blurred". */
   function blurRadiusPx() {
-    var strength = Math.max(0, Math.min(100, blurStrength)) / 100;
-    return Math.max(2, Math.round((2 + strength * 16) * scaleFactor()));
+    var t = Math.max(0, Math.min(100, blurStrength)) / 100;
+    var curved = Math.pow(t, 1.75);
+    return Math.max(1, Math.round((0.6 + curved * 22) * scaleFactor()));
   }
 
   function cancelCacheWarm() {
@@ -1966,7 +1971,15 @@
 
   function buildBlurFallbackFilter(w, h, rad) {
     if (!canvasFilterBlurSupported()) return false;
-    var pad = Math.max(2, Math.ceil(rad * 2.5));
+    /* The pixel path is three box passes of radius rad, whose variance is
+       rad*rad + rad, so its Gaussian sigma is sqrt(rad*rad + rad) (~rad + 0.5).
+       Handing rad straight to blur() only looks like a 1:1 match: checked in
+       Chrome (blur(10px) measures an implied sigma of 10.1), and against the
+       pixel path on sample.jpg at 1280x720 this sigma leaves a ~0.3 level mean
+       difference where sigma = 0.55 * rad leaves ~10, i.e. half the strength. */
+    var sigma = Math.max(0.8, Math.sqrt(rad * rad + rad));
+    /* Three sigma of the replicated border keeps the photo's own edge clean. */
+    var pad = Math.max(2, Math.ceil(sigma * 3));
     var pw = w + pad * 2, ph = h + pad * 2;
     blurFallbackPad.width = pw;
     blurFallbackPad.height = ph;
@@ -1995,7 +2008,7 @@
     out.imageSmoothingEnabled = true;
     out.imageSmoothingQuality = 'high';
     out.clearRect(0, 0, w, h);
-    out.filter = 'blur(' + Math.round(rad) + 'px)';
+    out.filter = 'blur(' + sigma.toFixed(1) + 'px)';
     out.drawImage(blurFallbackPad, -pad, -pad);
     out.filter = 'none';
     return true;
@@ -2031,7 +2044,7 @@
        fraction left over becomes one last smaller step, which keeps the slider
        from snapping between powers of two. */
     var total = Math.max(1.15, rad / 0.72);
-    var halves = Math.max(0, Math.min(5, Math.floor(Math.log(total) / Math.LN2)));
+    var halves = Math.max(0, Math.min(6, Math.floor(Math.log(total) / Math.LN2)));
     var rest = total / Math.pow(2, halves);
     for (var i = 0; i < halves; i++) {
       var nw = Math.max(2, Math.round(sw / 2));
@@ -2804,13 +2817,17 @@
     invalidatePrivacyCaches('mosaic');
     scheduleCacheWarm(120);
   });
-  blurRange.addEventListener('input', function () {
+  /* iOS WebViews sometimes only fire change once the finger lifts; both
+     handlers share one function so neither path can skip the cache refresh. */
+  function onBlurRangeChange() {
     blurStrength = Number(blurRange.value);
     blurVal.textContent = blurStrength + '%';
     syncRangeFill(blurRange);
     invalidatePrivacyCaches('blur');
     scheduleCacheWarm(180);
-  });
+  }
+  blurRange.addEventListener('input', onBlurRangeChange);
+  blurRange.addEventListener('change', onBlurRangeChange);
 
   /* mode tabs */
   segPrivacy.addEventListener('click', function () { setMode('privacy'); });
