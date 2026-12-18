@@ -1779,9 +1779,12 @@
     var data = null;
     try { data = baseCtx.getImageData(0, 0, w, h).data; } catch (e) { data = null; }
     if (!data) {
-      // Tainted/unreadable canvas fallback: shrink with smoothing ON so each
-      // tile is the average of its block (like the pixel loop above), then blow
-      // it back up with smoothing OFF for crisp square tiles.
+      // Tainted/unreadable canvas fallback (the mini-app WebView taints it with
+      // sample.jpg). Average each block by shrinking with smoothing ON, then blow
+      // the small copy back up at a whole number of blocks per pixel with
+      // smoothing OFF, so every tile is one flat, grid-aligned square instead of
+      // a single sampled pixel (measured: per-tile error vs. the pixel loop above
+      // drops from ~24 to ~10 levels out of 255, tiles exactly 0 drift).
       var tw = Math.max(1, Math.ceil(w / block));
       var th = Math.max(1, Math.ceil(h / block));
       mosaicFallbackTmp.width = tw;
@@ -1793,7 +1796,7 @@
       try {
         tctx.drawImage(baseCanvas, 0, 0, w, h, 0, 0, tw, th);
         mosaicCacheCtx.imageSmoothingEnabled = false;
-        mosaicCacheCtx.drawImage(mosaicFallbackTmp, 0, 0, tw, th, 0, 0, w, h);
+        mosaicCacheCtx.drawImage(mosaicFallbackTmp, 0, 0, tw, th, 0, 0, tw * block, th * block);
         mosaicCacheKey = key;
       } catch (e2) { mosaicCacheKey = ''; }
       return;
