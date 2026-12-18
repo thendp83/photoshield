@@ -2051,6 +2051,11 @@
     for (var i = levels.length - 2; i >= 0; i--) {
       var dst = levels[i];
       var from = levels[i + 1];
+      /* The two chain canvases are shared by every other level, so a level's
+         canvas has to be grown back to its own size before it can receive the
+         next picture. */
+      dst.c.width = dst.w;
+      dst.c.height = dst.h;
       var dctx = dst.c.getContext('2d');
       dctx.setTransform(1, 0, 0, 1, 0, 0);
       dctx.globalAlpha = 1;
