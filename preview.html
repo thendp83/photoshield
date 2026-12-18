@@ -262,9 +262,18 @@
   .tb-btn{
     position:relative;flex:0 0 auto;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-    width:54px;padding:6px 2px 5px;border:0;border-radius:11px;background:transparent;
+    width:50px;padding:6px 2px 5px;border:0;border-radius:11px;background:transparent;
     color:#3b3b44;font-size:9.5px;font-weight:600;letter-spacing:-.01em;
     cursor:pointer;transition:background .12s,color .12s;
+  }
+  .tb-btn>span{white-space:nowrap}
+  @media(max-width:430px){
+    .toolbar{gap:0;padding:5px}
+    .tb-btn{width:44px;padding:6px 1px 5px;font-size:9px;letter-spacing:-.02em}
+    .tb-div{margin:6px 2px}
+  }
+  @media(max-width:370px){
+    .tb-btn{width:40px;font-size:8.5px}
   }
   .tb-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
   .tb-btn.active{background:var(--accent-soft);color:var(--accent)}
@@ -584,6 +593,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h9.5a5.5 5.5 0 0 1 0 11H9"/><path d="M8 5.5 4 9.5l4 4"/></svg>
             <span data-i18n="tUndo">Undo</span>
           </button>
+          <button type="button" class="tb-btn" id="tbReset" data-i18n-title="tReset">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5v5h5"/><path d="M4.6 9.4a8 8 0 1 1 .5 6.4"/></svg>
+            <span data-i18n="tReset">Reset</span>
+          </button>
           <button type="button" class="tb-btn" id="tbCompare" data-i18n-title="tCompare">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.4"/><path d="M12 4.6v14.8"/><path d="M3.4 6.9a2.3 2.3 0 0 1 2.3-2.3H12v14.8H5.7a2.3 2.3 0 0 1-2.3-2.3V6.9Z" fill="currentColor" fill-opacity=".16" stroke="none"/></svg>
             <span data-i18n="tCompare">Compare</span>
@@ -639,10 +652,6 @@
               <input type="range" id="blurRange" min="0" max="100" value="60">
             </div>
             <p class="hint" data-i18n="brushHint">Drag over the photo to hide that area.</p>
-            <button type="button" class="btn-ghost" id="resetBtn" style="margin-top:2px">
-              <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M4 4.5v5h5"/><path d="M4.6 9.4a8 8 0 1 1 .5 6.4"/></svg>
-              <span data-i18n="resetBtn">Reset edits</span>
-            </button>
           </div>
 
           <div class="divider" style="margin:14px 0"></div>
@@ -789,7 +798,7 @@
       dropSub: 'JPG · PNG · WebP — nothing leaves your device',
       choose: 'Choose photo', sample: 'Try with sample photo',
       uploadMyPhoto: 'Upload My Photo', sampleTag: 'Sample',
-      tMosaic: 'Mosaic', tBlur: 'Blur', tMask: 'Mask', tUndo: 'Undo', tCompare: 'Compare', tZoom: 'Zoom',
+      tMosaic: 'Mosaic', tBlur: 'Blur', tMask: 'Mask', tUndo: 'Undo', tReset: 'Reset', tCompare: 'Compare', tZoom: 'Zoom',
       original: 'Original',
       toolkit: 'Privacy Toolkit', frameTitle: 'SNS Frame',
       segPrivacy: 'Privacy', segFrame: 'Frame',
@@ -850,7 +859,7 @@
       dropSub: 'JPG · PNG · WebP — 서버로 전송되지 않습니다',
       choose: '사진 선택', sample: '예시 사진으로 체험',
       uploadMyPhoto: '내 사진 올리기', sampleTag: '예시 사진',
-      tMosaic: '모자이크', tBlur: '블러', tMask: '가리기', tUndo: '취소', tCompare: '비교', tZoom: '확대',
+      tMosaic: '모자이크', tBlur: '블러', tMask: '가리기', tUndo: '이전 단계', tReset: '편집 초기화', tCompare: '비교', tZoom: '확대',
       original: '원본',
       toolkit: '프라이버시 도구', frameTitle: 'SNS 여백 · 세이프존',
       segPrivacy: '가리기', segFrame: '여백',
@@ -934,6 +943,7 @@
   var tbBlur = $('tbBlur');
   var tbMask = $('tbMask');
   var tbUndo = $('tbUndo');
+  var tbReset = $('tbReset');
   var tbCompare = $('tbCompare');
   var tbZoom = $('tbZoom');
   var zoomBadge = $('zoomBadge');
@@ -959,7 +969,6 @@
   var mdCam = $('mdCam');
   var mdTaken = $('mdTaken');
   var saveBtn = $('saveBtn');
-  var resetBtn = $('resetBtn');
   var frameScaleRange = $('frameScaleRange');
   var frameScaleVal = $('frameScaleVal');
   var padRange = $('padRange');
@@ -1977,6 +1986,7 @@
     tbBlur.disabled = !on;
     tbMask.disabled = !on;
     tbUndo.disabled = !on;
+    tbReset.disabled = !hasImage;
   }
 
   function setMode(next) {
@@ -2454,7 +2464,8 @@
   segPrivacy.addEventListener('click', function () { setMode('privacy'); });
   segFrame.addEventListener('click', function () { setMode('frame'); });
 
-  resetBtn.addEventListener('click', function () {
+  function resetAll() {
+    if (!hasImage) return;
     if (mode === 'privacy') {
       resetPrivacy();
     } else {
@@ -2462,10 +2473,13 @@
       frameScaleRange.value = '100';
       frameScaleVal.textContent = '100%';
       syncRangeFill(frameScaleRange);
-      renderFramePreview();
+      renderFrameSampleAware();
       toast(t('toastReset'));
     }
-  });
+  }
+
+  /* Undo (one step back) and Reset (everything) sit side by side in the floating bar. */
+  tbReset.addEventListener('click', resetAll);
 
   /* frame controls */
   var ratioBtns = panelFrame.querySelectorAll('[data-ratio]');
