@@ -990,8 +990,17 @@
   var frameBgCache = document.createElement('canvas');
   var frameBgCacheKey = '';
   var privacySaved = null;
-  var blurTiny = document.createElement('canvas');
-  var blurUp = document.createElement('canvas');
+  var mosaicCache = document.createElement('canvas');
+  var mosaicCacheCtx = mosaicCache.getContext('2d');
+  var mosaicCacheKey = '';
+  var blurCache = document.createElement('canvas');
+  var blurCacheCtx = blurCache.getContext('2d');
+  var blurCacheKey = '';
+  var blurBuild = null;
+  var cacheWarmTimer = 0;
+  var baseVersion = 0;
+  var mosaicFallbackTmp = document.createElement('canvas');
+  var blurFallbackTmp = document.createElement('canvas');
 
   var sourceImg = null;
   var frameSampleImg = null;
@@ -1257,6 +1266,8 @@
       ctx.clearRect(0, 0, 1, 1);
       history = [];
       safezone.classList.remove('visible');
+      cancelCacheWarm();
+      invalidatePrivacyCaches();
     }
     updateToolAvailability();
     updateHeaderChip();
@@ -1542,6 +1553,10 @@
     ctx.clearRect(0, 0, w, h);
     ctx.drawImage(baseCanvas, 0, 0);
 
+    baseVersion++;
+    invalidatePrivacyCaches();
+    scheduleCacheWarm(60);
+
     history = [];
     pushHistory();
     edited = false;
@@ -1599,9 +1614,10 @@
     var r = brushRadius();
     var dx = p.x - lastPt.x, dy = p.y - lastPt.y;
     var dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 0.01) return;
     var step = Math.max(3, r * 0.5);
     var n = Math.min(16, Math.floor(dist / step));
-    for (var i = 1; i <= n; i++) {
+    for (var i = 1; i < n; i++) {
       paintAt(lastPt.x + dx * (i / n), lastPt.y + dy * (i / n));
     }
     paintAt(p.x, p.y);
@@ -1644,149 +1660,303 @@
     var sh = Math.min(canvas.height - sy, Math.ceil(r * 2) + 1);
     if (sw <= 0 || sh <= 0) return;
 
-    if (brushType === 'mosaic') paintMosaic(x, y, r);
+    if (brushType === 'mosaic') paintMosaic(x, y, r, sx, sy, sw, sh);
     else paintBlur(x, y, r, sx, sy, sw, sh);
   }
 
-  function paintMosaic(x, y, r) {
-    var block = Math.max(6, Math.round(mosaicBlock * scaleFactor()));
-    var sx = Math.max(0, Math.floor(x - r));
-    var sy = Math.max(0, Math.floor(y - r));
-    var ex = Math.min(canvas.width, Math.ceil(x + r) + 1);
-    var ey = Math.min(canvas.height, Math.ceil(y + r) + 1);
-    if (ex <= sx || ey <= sy) return;
+  /* Mosaic and blur are computed once per base image + setting into full-size
+     cache canvases. Every brush dab is then just a circular clip + drawImage
+     (the same O(1) cost as the mask brush), which keeps dragging smooth in the
+     iPhone WebView instead of re-running pixel loops on every move. */
+  function paintMosaic(x, y, r, sx, sy, sw, sh) {
+    if (!ensureMosaicCache()) return;
+    paintFromCache(mosaicCache, x, y, r, sx, sy, sw, sh);
+  }
 
-    // Expand to whole tiles so every averaged block is sampled from complete data.
-    var gx0 = Math.floor(sx / block) * block;
-    var gy0 = Math.floor(sy / block) * block;
-    var gx1 = Math.min(canvas.width, Math.ceil(ex / block) * block);
-    var gy1 = Math.min(canvas.height, Math.ceil(ey / block) * block);
-    var gw = gx1 - gx0, gh = gy1 - gy0;
-    if (gw <= 0 || gh <= 0) return;
+  function paintBlur(x, y, r, sx, sy, sw, sh) {
+    if (!ensureBlurCache()) return;
+    paintFromCache(blurCache, x, y, r, sx, sy, sw, sh);
+  }
 
-    var data;
-    try { data = baseCtx.getImageData(gx0, gy0, gw, gh).data; } catch (e) { return; }
-    var r2 = r * r;
-
-    // Tiles are whole blocks, so painting them unclipped spills past the brush circle.
-    // Clip to the circle itself: inside it becomes mosaic, outside stays the original.
+  function paintFromCache(cache, x, y, r, sx, sy, sw, sh) {
     ctx.save();
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.clip();
+    ctx.drawImage(cache, sx, sy, sw, sh, sx, sy, sw, sh);
+    ctx.restore();
+  }
 
-    for (var by = gy0; by < gy1; by += block) {
-      for (var bx = gx0; bx < gx1; bx += block) {
-        var bw = Math.min(block, canvas.width - bx);
-        var bh = Math.min(block, canvas.height - by);
-        if (bw <= 0 || bh <= 0) continue;
-        if (bx + bw > gx1 || by + bh > gy1) continue;
+  /* ---------- cache lifecycle ---------- */
+  var BLUR_CHUNK_PX = 180000;
 
-        // Paint a tile when any part of it falls inside the circle; the clip trims the rest.
-        var nx = Math.max(bx, Math.min(x, bx + bw));
-        var ny = Math.max(by, Math.min(y, by + bh));
-        var ddx = nx - x, ddy = ny - y;
-        if (ddx * ddx + ddy * ddy > r2) continue;
+  function mosaicCacheCurrentKey() {
+    return baseVersion + '|' + canvas.width + 'x' + canvas.height + '|' + mosaicBlock;
+  }
 
-        var tr = 0, tg = 0, tb = 0, cnt = 0;
+  function blurCacheCurrentKey() {
+    return baseVersion + '|' + canvas.width + 'x' + canvas.height + '|' + blurStrength;
+  }
+
+  function blurRadiusPx() {
+    var strength = Math.max(0, Math.min(100, blurStrength)) / 100;
+    return Math.max(2, Math.round((2 + strength * 16) * scaleFactor()));
+  }
+
+  function cancelCacheWarm() {
+    if (cacheWarmTimer) { clearTimeout(cacheWarmTimer); cacheWarmTimer = 0; }
+  }
+
+  function cancelBlurBuild() {
+    if (blurBuild) {
+      if (blurBuild.timer) clearTimeout(blurBuild.timer);
+      blurBuild = null;
+    }
+  }
+
+  function invalidatePrivacyCaches(which) {
+    if (!which || which === 'mosaic') mosaicCacheKey = '';
+    if (!which || which === 'blur') {
+      blurCacheKey = '';
+      cancelBlurBuild();
+    }
+  }
+
+  /* Warm both caches shortly after a render or slider change so the first brush
+     dab never has to build anything. The blur build is sliced across timers so
+     the page stays responsive while it runs. */
+  function scheduleCacheWarm(delay) {
+    cancelCacheWarm();
+    cacheWarmTimer = setTimeout(function () {
+      cacheWarmTimer = 0;
+      if (!hasImage || mode !== 'privacy' || canvas.width < 2 || canvas.height < 2) return;
+      if (mosaicCacheKey !== mosaicCacheCurrentKey()) ensureMosaicCache();
+      if (blurCacheKey !== blurCacheCurrentKey()) startBlurBuildChunked();
+    }, delay == null ? 80 : delay);
+  }
+
+  /* ---------- mosaic cache ---------- */
+  function ensureMosaicCache() {
+    var w = canvas.width, h = canvas.height;
+    if (!hasImage || w < 2 || h < 2 || !baseCanvas.width) return false;
+    var key = mosaicCacheCurrentKey();
+    if (mosaicCacheKey === key && mosaicCache.width === w && mosaicCache.height === h) return true;
+    buildMosaicCache(key);
+    return mosaicCacheKey === key;
+  }
+
+  function buildMosaicCache(key) {
+    var w = canvas.width, h = canvas.height;
+    var block = Math.max(6, Math.round(mosaicBlock * scaleFactor()));
+    mosaicCache.width = w;
+    mosaicCache.height = h;
+    mosaicCacheCtx.imageSmoothingEnabled = false;
+    mosaicCacheCtx.clearRect(0, 0, w, h);
+
+    var data = null;
+    try { data = baseCtx.getImageData(0, 0, w, h).data; } catch (e) { data = null; }
+    if (!data) {
+      // Tainted/unreadable canvas fallback: blocky nearest-neighbour downscale.
+      var tw = Math.max(1, Math.ceil(w / block));
+      var th = Math.max(1, Math.ceil(h / block));
+      mosaicFallbackTmp.width = tw;
+      mosaicFallbackTmp.height = th;
+      var tctx = mosaicFallbackTmp.getContext('2d');
+      tctx.imageSmoothingEnabled = false;
+      tctx.clearRect(0, 0, tw, th);
+      try {
+        tctx.drawImage(baseCanvas, 0, 0, w, h, 0, 0, tw, th);
+        mosaicCacheCtx.imageSmoothingEnabled = false;
+        mosaicCacheCtx.drawImage(mosaicFallbackTmp, 0, 0, tw, th, 0, 0, w, h);
+        mosaicCacheKey = key;
+      } catch (e2) { mosaicCacheKey = ''; }
+      return;
+    }
+
+    for (var by = 0; by < h; by += block) {
+      var bh = Math.min(block, h - by);
+      for (var bx = 0; bx < w; bx += block) {
+        var bw = Math.min(block, w - bx);
+        var tr = 0, tg = 0, tb = 0, ta = 0, cnt = 0;
         for (var yy = 0; yy < bh; yy++) {
-          var rowStart = ((by + yy - gy0) * gw + (bx - gx0)) * 4;
+          var rowStart = ((by + yy) * w + bx) * 4;
           for (var xx = 0; xx < bw; xx++) {
             var idx = rowStart + xx * 4;
-            tr += data[idx]; tg += data[idx + 1]; tb += data[idx + 2];
+            tr += data[idx]; tg += data[idx + 1]; tb += data[idx + 2]; ta += data[idx + 3];
             cnt++;
           }
         }
         if (!cnt) continue;
-        ctx.fillStyle = 'rgb(' + Math.round(tr / cnt) + ',' + Math.round(tg / cnt) + ',' + Math.round(tb / cnt) + ')';
-        ctx.fillRect(bx, by, bw, bh);
+        var ar = Math.round(tr / cnt), ag = Math.round(tg / cnt), ab = Math.round(tb / cnt), aa = Math.round(ta / cnt);
+        mosaicCacheCtx.fillStyle = (aa >= 255)
+          ? 'rgb(' + ar + ',' + ag + ',' + ab + ')'
+          : 'rgba(' + ar + ',' + ag + ',' + ab + ',' + (aa / 255).toFixed(3) + ')';
+        mosaicCacheCtx.fillRect(bx, by, bw, bh);
       }
     }
-
-    ctx.restore();
+    mosaicCacheKey = key;
   }
 
-  function boxBlurPass(src, dst, w, h, rad, horiz) {
-    var win = rad * 2 + 1;
-    if (horiz) {
-      for (var y = 0; y < h; y++) {
-        var row = y * w * 4;
-        var sr = 0, sg = 0, sb = 0, sa = 0;
-        for (var k = -rad; k <= rad; k++) {
-          var cx = k < 0 ? 0 : (k >= w ? w - 1 : k);
-          var p = row + cx * 4;
-          sr += src[p]; sg += src[p + 1]; sb += src[p + 2]; sa += src[p + 3];
-        }
-        for (var x = 0; x < w; x++) {
-          var o = row + x * 4;
-          dst[o] = sr / win; dst[o + 1] = sg / win; dst[o + 2] = sb / win; dst[o + 3] = sa / win;
-          var addX = x + rad + 1; if (addX >= w) addX = w - 1;
-          var subX = x - rad; if (subX < 0) subX = 0;
-          var pa = row + addX * 4;
-          var ps = row + subX * 4;
-          sr += src[pa] - src[ps];
-          sg += src[pa + 1] - src[ps + 1];
-          sb += src[pa + 2] - src[ps + 2];
-          sa += src[pa + 3] - src[ps + 3];
-        }
-      }
-    } else {
-      for (var x = 0; x < w; x++) {
-        var sr = 0, sg = 0, sb = 0, sa = 0;
-        for (var k = -rad; k <= rad; k++) {
-          var cy = k < 0 ? 0 : (k >= h ? h - 1 : k);
-          var p = (cy * w + x) * 4;
-          sr += src[p]; sg += src[p + 1]; sb += src[p + 2]; sa += src[p + 3];
-        }
-        for (var y = 0; y < h; y++) {
-          var o = (y * w + x) * 4;
-          dst[o] = sr / win; dst[o + 1] = sg / win; dst[o + 2] = sb / win; dst[o + 3] = sa / win;
-          var addY = y + rad + 1; if (addY >= h) addY = h - 1;
-          var subY = y - rad; if (subY < 0) subY = 0;
-          var pa = (addY * w + x) * 4;
-          var ps = (subY * w + x) * 4;
-          sr += src[pa] - src[ps];
-          sg += src[pa + 1] - src[ps + 1];
-          sb += src[pa + 2] - src[ps + 2];
-          sa += src[pa + 3] - src[ps + 3];
-        }
-      }
+  /* ---------- blur cache (3-pass separable box blur) ---------- */
+  function ensureBlurCache() {
+    var w = canvas.width, h = canvas.height;
+    if (!hasImage || w < 2 || h < 2 || !baseCanvas.width) return false;
+    var key = blurCacheCurrentKey();
+    if (blurCacheKey === key && blurCache.width === w && blurCache.height === h) return true;
+    if (blurBuild && blurBuild.key === key) {
+      var b = blurBuild;
+      if (b.timer) { clearTimeout(b.timer); b.timer = 0; }
+      blurBuild = null;
+      finishBlurBuildSync(b);
+      return blurCacheKey === key;
     }
+    cancelBlurBuild();
+    var fresh = beginBlurBuild(key);
+    if (!fresh) return blurCacheKey === key;
+    finishBlurBuildSync(fresh);
+    return blurCacheKey === key;
   }
 
-  function paintBlur(x, y, r, sx, sy, sw, sh) {
-    var strength = Math.max(0, Math.min(100, blurStrength)) / 100;
-    var rad = Math.max(2, Math.round((2 + strength * 16) * scaleFactor()));
-    var pad = Math.min(48, rad * 2);
+  function startBlurBuildChunked() {
+    var w = canvas.width, h = canvas.height;
+    if (!hasImage || w < 2 || h < 2 || !baseCanvas.width) return;
+    var key = blurCacheCurrentKey();
+    if (blurCacheKey === key && blurCache.width === w && blurCache.height === h) return;
+    if (blurBuild && blurBuild.key === key) return;
+    cancelBlurBuild();
+    var b = beginBlurBuild(key);
+    if (!b) return;
+    blurBuild = b;
+    b.timer = setTimeout(blurChunkTick, 0);
+  }
 
-    var px = Math.max(0, sx - pad);
-    var py = Math.max(0, sy - pad);
-    var pex = Math.min(canvas.width, sx + sw + pad);
-    var pey = Math.min(canvas.height, sy + sh + pad);
-    var pw = pex - px;
-    var ph = pey - py;
-    if (pw <= 0 || ph <= 0) return;
-
-    var imgData = strokeSrcCtx.getImageData(px, py, pw, ph);
+  function beginBlurBuild(key) {
+    var w = canvas.width, h = canvas.height;
+    var rad = blurRadiusPx();
+    var imgData = null;
+    try { imgData = baseCtx.getImageData(0, 0, w, h); } catch (e) { imgData = null; }
+    if (!imgData) {
+      buildBlurFallback(w, h, rad, key);
+      return null;
+    }
     var bufA = new Float32Array(imgData.data);
     var bufB = new Float32Array(bufA.length);
-    for (var pass = 0; pass < 3; pass++) {
-      boxBlurPass(bufA, bufB, pw, ph, rad, true);
-      boxBlurPass(bufB, bufA, pw, ph, rad, false);
+    return { key: key, w: w, h: h, rad: rad, phase: 0, pos: 0, bufA: bufA, bufB: bufB, imgData: imgData, timer: 0 };
+  }
+
+  function finishBlurBuildSync(b) {
+    while (!blurStepOnce(b)) {}
+  }
+
+  function blurChunkTick() {
+    var b = blurBuild;
+    if (!b) return;
+    b.timer = 0;
+    if (b.key !== blurCacheCurrentKey() || !hasImage || mode !== 'privacy') { blurBuild = null; return; }
+    var done = blurStepOnce(b);
+    if (blurBuild !== b) return;
+    if (done) { blurBuild = null; return; }
+    b.timer = setTimeout(blurChunkTick, 0);
+  }
+
+  /* Phases 0/2/4 are horizontal passes (bufA -> bufB), 1/3/5 vertical
+     (bufB -> bufA); phase 6 writes the rounded pixels to the cache canvas. */
+  function blurStepOnce(b) {
+    if (b.phase < 6) {
+      if (b.phase % 2 === 0) {
+        var rows = Math.max(1, Math.floor(BLUR_CHUNK_PX / Math.max(1, b.w)));
+        var y1 = Math.min(b.h, b.pos + rows);
+        boxBlurRows(b.bufA, b.bufB, b.w, b.rad, b.pos, y1);
+        b.pos = y1;
+        if (b.pos >= b.h) { b.phase++; b.pos = 0; }
+      } else {
+        var cols = Math.max(1, Math.floor(BLUR_CHUNK_PX / Math.max(1, b.h)));
+        var x1 = Math.min(b.w, b.pos + cols);
+        boxBlurCols(b.bufB, b.bufA, b.w, b.h, b.rad, b.pos, x1);
+        b.pos = x1;
+        if (b.pos >= b.w) { b.phase++; b.pos = 0; }
+      }
+      return false;
     }
-    var out = imgData.data;
-    for (var i = 0; i < out.length; i++) out[i] = Math.round(bufA[i]);
+    var out = b.imgData.data;
+    var src = b.bufA;
+    for (var i = 0; i < out.length; i++) out[i] = Math.round(src[i]);
+    blurCache.width = b.w;
+    blurCache.height = b.h;
+    blurCacheCtx.putImageData(b.imgData, 0, 0);
+    blurCacheKey = b.key;
+    return true;
+  }
 
-    blurUp.width = pw; blurUp.height = ph;
-    var uctx = blurUp.getContext('2d');
-    uctx.putImageData(imgData, 0, 0);
+  function buildBlurFallback(w, h, rad, key) {
+    // Tainted/unreadable canvas fallback: downscale + smoothed upscale approximates the blur.
+    var f = Math.max(2, Math.round(rad * 0.75));
+    var tw = Math.max(1, Math.round(w / f));
+    var th = Math.max(1, Math.round(h / f));
+    blurFallbackTmp.width = tw;
+    blurFallbackTmp.height = th;
+    var tctx = blurFallbackTmp.getContext('2d');
+    tctx.imageSmoothingEnabled = true;
+    tctx.imageSmoothingQuality = 'high';
+    try {
+      tctx.clearRect(0, 0, tw, th);
+      tctx.drawImage(baseCanvas, 0, 0, w, h, 0, 0, tw, th);
+      blurCache.width = w;
+      blurCache.height = h;
+      blurCacheCtx.imageSmoothingEnabled = true;
+      blurCacheCtx.imageSmoothingQuality = 'high';
+      blurCacheCtx.drawImage(blurFallbackTmp, 0, 0, tw, th, 0, 0, w, h);
+      blurCacheKey = key;
+    } catch (e) { blurCacheKey = ''; }
+  }
 
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.drawImage(blurUp, px, py);
-    ctx.restore();
+  function boxBlurRows(src, dst, w, rad, y0, y1) {
+    var win = rad * 2 + 1;
+    for (var y = y0; y < y1; y++) {
+      var row = y * w * 4;
+      var sr = 0, sg = 0, sb = 0, sa = 0;
+      for (var k = -rad; k <= rad; k++) {
+        var cx = k < 0 ? 0 : (k >= w ? w - 1 : k);
+        var p = row + cx * 4;
+        sr += src[p]; sg += src[p + 1]; sb += src[p + 2]; sa += src[p + 3];
+      }
+      for (var x = 0; x < w; x++) {
+        var o = row + x * 4;
+        dst[o] = sr / win; dst[o + 1] = sg / win; dst[o + 2] = sb / win; dst[o + 3] = sa / win;
+        var addX = x + rad + 1; if (addX >= w) addX = w - 1;
+        var subX = x - rad; if (subX < 0) subX = 0;
+        var pa = row + addX * 4;
+        var ps = row + subX * 4;
+        sr += src[pa] - src[ps];
+        sg += src[pa + 1] - src[ps + 1];
+        sb += src[pa + 2] - src[ps + 2];
+        sa += src[pa + 3] - src[ps + 3];
+      }
+    }
+  }
+
+  function boxBlurCols(src, dst, w, h, rad, x0, x1) {
+    var win = rad * 2 + 1;
+    for (var x = x0; x < x1; x++) {
+      var sr = 0, sg = 0, sb = 0, sa = 0;
+      for (var k = -rad; k <= rad; k++) {
+        var cy = k < 0 ? 0 : (k >= h ? h - 1 : k);
+        var p = (cy * w + x) * 4;
+        sr += src[p]; sg += src[p + 1]; sb += src[p + 2]; sa += src[p + 3];
+      }
+      for (var y = 0; y < h; y++) {
+        var o = (y * w + x) * 4;
+        dst[o] = sr / win; dst[o + 1] = sg / win; dst[o + 2] = sb / win; dst[o + 3] = sa / win;
+        var addY = y + rad + 1; if (addY >= h) addY = h - 1;
+        var subY = y - rad; if (subY < 0) subY = 0;
+        var pa = (addY * w + x) * 4;
+        var ps = (subY * w + x) * 4;
+        sr += src[pa] - src[ps];
+        sg += src[pa + 1] - src[ps + 1];
+        sb += src[pa + 2] - src[ps + 2];
+        sa += src[pa + 3] - src[ps + 3];
+      }
+    }
   }
 
   /* =========================================================
@@ -2003,6 +2173,7 @@
     mode = next;
     zoom = 1; panX = 0; panY = 0;
     applyTransform();
+    if (next !== 'privacy') { cancelBlurBuild(); cancelCacheWarm(); }
 
     var isPrivacy = (next === 'privacy');
     panelPrivacy.classList.toggle('hidden', !isPrivacy);
@@ -2025,6 +2196,7 @@
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(privacySaved, 0, 0);
         applyTransform();
+        scheduleCacheWarm(30);
       } else {
         renderPrivacyBase();
         applyTransform();
@@ -2424,6 +2596,8 @@
       if (!hasImage || mode !== 'privacy') return;
       brushType = btn.getAttribute('data-tool');
       updateBrushUI();
+      if (brushType === 'mosaic') ensureMosaicCache();
+      else if (brushType === 'blur') startBlurBuildChunked();
     });
   });
   tbUndo.addEventListener('click', undoStroke);
@@ -2453,11 +2627,15 @@
     mosaicBlock = Number(blockRange.value);
     blockVal.textContent = mosaicBlock + 'px';
     syncRangeFill(blockRange);
+    invalidatePrivacyCaches('mosaic');
+    scheduleCacheWarm(120);
   });
   blurRange.addEventListener('input', function () {
     blurStrength = Number(blurRange.value);
     blurVal.textContent = blurStrength + '%';
     syncRangeFill(blurRange);
+    invalidatePrivacyCaches('blur');
+    scheduleCacheWarm(180);
   });
 
   /* mode tabs */
