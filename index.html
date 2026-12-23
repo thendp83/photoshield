@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-wide>
+<html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>GuardPix</title>
-<meta name="description" content="GuardPix — free online photo mosaic, blur and mask tool that strips GPS and EXIF metadata. 100% local processing in your browser, nothing is uploaded.">
+<title>GuardPix — 무료 사진 모자이크·위치정보(EXIF) 삭제 | 번호판·얼굴 가리기</title>
+<meta name="description" content="얼굴·번호판 모자이크·블러, EXIF·GPS 위치정보 삭제, SNS 여백·세이프존까지 무료. 사진을 서버에 올리지 않고 브라우저에서 바로 처리하는 툴. Free online photo mosaic, blur faces, EXIF and GPS metadata remover.">
+<meta name="keywords" content="GuardPix, 무료 사진 모자이크, 사진 모자이크, 번호판 모자이크, 번호판 가리기, 얼굴 가리기, 얼굴 블러, 사진 블러, 사진 위치정보 삭제, 메타데이터 지우기, EXIF 제거, GPS 정보 삭제, SNS 여백, 세이프존, 인스타 여백, 쇼츠 세이프존, free photo mosaic, blur faces, license plate redaction, EXIF remover, strip photo metadata">
 <meta name="theme-color" content="#ffffff">
-<meta property="og:title" content="GuardPix — Photo Mosaic &amp; Metadata Remover">
-<meta property="og:description" content="Hide faces, licence plates and addresses, then save a clean JPEG with zero metadata. All processing stays on your device.">
+<meta property="og:title" content="GuardPix — 무료 사진 모자이크·번호판·얼굴 가리기·EXIF 삭제">
+<meta property="og:description" content="얼굴·번호판 모자이크·블러와 EXIF·GPS 위치정보 삭제, SNS 여백·세이프존까지 무료로. 사진을 서버에 올리지 않고 기기 안에서 바로 처리합니다. Free online photo mosaic, blur faces, EXIF remover.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://guardpix.pages.dev/">
 <meta property="og:site_name" content="GuardPix">
@@ -17,9 +18,149 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GuardPix — 무료 사진 모자이크·번호판·얼굴 가리기·EXIF 삭제">
+<meta name="twitter:description" content="얼굴·번호판 모자이크·블러와 EXIF·GPS 위치정보 삭제, SNS 여백·세이프존까지 무료로. 사진을 서버에 올리지 않고 기기 안에서 바로 처리합니다. Free online photo mosaic, blur faces, EXIF remover.">
+<meta name="twitter:image" content="https://guardpix.pages.dev/og.png">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://guardpix.pages.dev/">
 <meta name="google-site-verification" content="FpFuybux8yTI7l6TumSl2TB8yw5pahGwO69xMZUmGNM" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "GuardPix",
+  "url": "https://guardpix.pages.dev/",
+  "image": "https://guardpix.pages.dev/og.png",
+  "description": "얼굴·번호판 모자이크와 블러, 가리기, EXIF·GPS 위치정보 삭제, SNS 여백·세이프존을 제공하는 무료 사진 편집 웹툴. 사진을 서버에 올리지 않고 브라우저에서 바로 처리합니다. Free online photo mosaic, blur and mask tool that removes EXIF and GPS metadata locally in the browser.",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript. Works in Safari and Chrome on iPhone, Android and desktop.",
+  "inLanguage": [
+    "ko",
+    "en"
+  ],
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "KRW"
+  },
+  "featureList": [
+    "사진 모자이크·블러·가림 브러시 (Photo mosaic, blur and mask brush)",
+    "EXIF·GPS 위치정보 등 메타데이터 삭제 (Strip EXIF, GPS and camera metadata)",
+    "SNS 여백·세이프존 미리보기 — 인스타 4:5·1:1, 릴스·쇼츠 9:16, 유튜브 16:9 (SNS safe-zone frame)",
+    "서버 업로드 없는 100% 브라우저 내 처리 (100% local processing, no upload)"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": [
+    "ko",
+    "en"
+  ],
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "사진이 어딘가로 업로드되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "아니요. 이미지는 이 브라우저 탭 안에서 열려 캔버스에 그려집니다. 업로드 단계도, 계정도, 서버 사본도 없습니다. 탭을 닫으면 아무것도 남지 않습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "GPS 정보가 정말 지워지나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "네. 저장할 때 픽셀을 새 JPEG으로 다시 인코딩하므로 EXIF·GPS·카메라 정보가 파일에 존재하지 않게 됩니다. 저장한 사진의 상세 정보를 열어 확인해 보세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "모자이크와 블러 중 뭘 써야 하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "얼굴, 번호판, 문서에는 모자이크나 가리기를 쓰세요. 약한 블러는 복원 기법으로 되살아날 수 있지만, 모자이크는 원래 무늬 자체를 단색 블록으로 바꿔 되돌릴 수 없습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "저장한 뒤 원본으로 되돌릴 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "저장 전에는 취소와 초기화를 몇 번이든 쓸 수 있습니다. 저장한 파일에는 편집된 픽셀만 들어가니, 원본이 필요할 수 있다면 따로 보관해 두세요."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "SNS 여백은 어떤 비율을 지원하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "인스타 피드 4:5, 정사각 1:1, 릴스·쇼츠·틱톡 9:16, 유튜브 16:9를 지원합니다. 세이프존을 켜면 플랫폼 화면이 사진을 어디까지 덮는지 보입니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "아이폰에서도 되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "네, Safari와 Chrome에서 됩니다. 한 손가락으로 칠하고, 두 손가락으로 최대 4.5배까지 확대·이동할 수 있습니다. 처음 페이지를 열 때만 인터넷이 필요하고, 열린 뒤에는 서버 전송 없이 기기 안에서 바로 편집·저장됩니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my photo uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The image is decoded inside this browser tab and drawn on a canvas. There is no upload step, no account and no server copy — closing the tab ends the session and nothing remains."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it really remove GPS data?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Saving re-encodes the pixels into a brand new JPEG, so EXIF, GPS and camera fields simply do not exist in the file. You can confirm it in your gallery by opening the saved photo’s details."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Mosaic or blur — which should I use?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use Mosaic or Mask for faces, licence plates and documents. Mild blur can sometimes be reversed with deconvolution; a mosaic replaces the area with flat colour blocks, so the original texture is gone for good."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I get the original back after saving?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Before saving, use Undo or Reset as often as you like. After saving, the exported file contains only the edited pixels — keep a copy of the original if you might need it later."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which sizes does the SNS frame support?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "4:5 for the Instagram feed, 1:1 for squares, 9:16 for Reels, Shorts and TikTok, and 16:9 for YouTube. The safe-zone overlay shows where the platform’s own interface covers the image."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it work on an iPhone?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, in Safari and Chrome. One finger draws, two fingers pinch to zoom and pan up to 4.5×. You only need an internet connection to open the page — once loaded, all editing and saving happen right on your device."
+      }
+    }
+  ]
+}
+</script>
 <style>
   :root{
     --bg:#f3f3f5;
