@@ -566,7 +566,10 @@
   .gs-txt span{display:block;font-size:11.6px;line-height:1.55;color:var(--muted)}
   .guide-grid{display:grid;grid-template-columns:1fr;gap:10px}
   @media(min-width:760px){.guide-grid{grid-template-columns:repeat(3,1fr);gap:14px}}
-  .guide-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 17px 16px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column}
+  .guide-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:0;overflow:hidden;box-shadow:var(--shadow-sm);display:flex;flex-direction:column}
+  .guide-media{background:var(--surface-2);aspect-ratio:16 / 10;overflow:hidden;border-bottom:1px solid var(--line-2)}
+  .guide-media img{width:100%;height:100%;object-fit:cover;display:block}
+  .guide-body{padding:16px 17px 16px;display:flex;flex-direction:column;flex:1}
   .guide-top{display:flex;align-items:center;gap:9px;margin-bottom:9px}
   .guide-num{flex:0 0 auto;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
   .guide-card h3{margin:0;font-size:13.2px;font-weight:660;line-height:1.35;letter-spacing:-.012em}
@@ -948,6 +951,8 @@
 
     <div class="guide-grid">
       <article class="guide-card">
+        <div class="guide-media"><img src="guide-01.jpg" width="960" height="600" alt="주차된 흰색 세단의 번호판을 모자이크로 가린 예시 사진. 번호판과 현관 주소 표찰, 택배 상자가 파란 테두리로 표시돼 있습니다" data-i18n-alt="g1alt" loading="lazy" decoding="async"></div>
+        <div class="guide-body">
         <div class="guide-top"><span class="guide-num">01</span><h3 data-i18n="g1t">Before a used-car or marketplace listing</h3></div>
         <p class="guide-lead" data-i18n="g1lead">One photo taken in your driveway can show your street, your door number and your habits. Check these four things first.</p>
         <ul class="guide-list">
@@ -957,9 +962,12 @@
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.3 4.3 4.4L19 6.9"/></svg><span><b data-i18n="g1a4k">Location data</b> — <span data-i18n="g1a4">Saving here writes 0%. Sending the original file keeps the GPS tag inside it.</span></span></li>
         </ul>
         <p class="guide-tip" data-i18n="g1tip">The “send original” option in a marketplace chat keeps every metadata field. Send the file you saved here instead.</p>
+        </div>
       </article>
 
       <article class="guide-card">
+        <div class="guide-media"><img src="guide-02.jpg" width="960" height="600" alt="같은 인물 사진에 모자이크·블러·검정 가리기를 적용한 세 가지 비교. 모자이크와 가리기에는 초록 체크, 블러에는 주의 표시가 붙어 있습니다" data-i18n-alt="g2alt" loading="lazy" decoding="async"></div>
+        <div class="guide-body">
         <div class="guide-top"><span class="guide-num">02</span><h3 data-i18n="g2t">Kids and social posts: mosaic or blur?</h3></div>
         <p class="guide-lead" data-i18n="g2lead">The test is not which one looks nicer but whether the cover can be undone.</p>
         <ul class="guide-list">
@@ -969,9 +977,12 @@
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.3 4.3 4.4L19 6.9"/></svg><span><b data-i18n="g2a4k">Safe zone</b> — <span data-i18n="g2a4">Reels and Shorts draw their interface over the bottom of the frame. Turn the overlay on and check where your subject sits.</span></span></li>
         </ul>
         <p class="guide-tip" data-i18n="g2tip">On a child’s photo the school or academy name in the background usually gives away more than the face. Scan the edges too.</p>
+        </div>
       </article>
 
       <article class="guide-card">
+        <div class="guide-media"><img src="guide-03.jpg" width="960" height="600" alt="사진에 담긴 위치 핀·촬영 시각·조리개 정보 아이콘이 방패를 지나 위치정보가 사라진 깨끗한 사진으로 바뀌는 모습입니다" data-i18n-alt="g3alt" loading="lazy" decoding="async"></div>
+        <div class="guide-body">
         <div class="guide-top"><span class="guide-num">03</span><h3 data-i18n="g3t">EXIF metadata — why it has to be 0%</h3></div>
         <p class="guide-lead" data-i18n="g3lead">Every photo file carries a hidden record of how and where it was taken.</p>
         <ul class="guide-list">
@@ -981,6 +992,7 @@
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.3 4.3 4.4L19 6.9"/></svg><span><b data-i18n="g3a4k">What GuardPix does</b> — <span data-i18n="g3a4">The pixels are re-encoded into a new JPEG on save, so the metadata is not overwritten but absent from the file.</span></span></li>
         </ul>
         <p class="guide-tip" data-i18n="g3tip">Removing metadata is not compression. Resolution stays as it is; only the wrapper around the pixels is rebuilt.</p>
+        </div>
       </article>
     </div>
   </div>
@@ -1091,6 +1103,7 @@
       g1a3k: 'Dashboard and VIN', g1a3: 'If the odometer or the VIN plate is in frame, mask it together with the plate.',
       g1a4k: 'Location data', g1a4: 'Saving here writes 0%. Sending the original file keeps the GPS tag inside it.',
       g1tip: 'The “send original” option in a marketplace chat keeps every metadata field. Send the file you saved here instead.',
+      g1alt: 'Example used-car photo with the parked white sedan’s licence plate pixelated. The plate, door plate and parcel box are outlined in blue.',
       g2t: 'Kids and social posts: mosaic or blur?',
       g2lead: 'The test is not which one looks nicer but whether the cover can be undone.',
       g2a1k: 'Mosaic', g2a1: 'Replaces the area with flat colour blocks, so the original texture is gone. Best for faces, name tags and school badges.',
@@ -1098,6 +1111,7 @@
       g2a3k: 'Mask', g2a3: 'Solid black. For documents, account numbers and anything that must be unreadable.',
       g2a4k: 'Safe zone', g2a4: 'Reels and Shorts draw their interface over the bottom of the frame. Turn the overlay on and check where your subject sits.',
       g2tip: 'On a child’s photo the school or academy name in the background usually gives away more than the face. Scan the edges too.',
+      g2alt: 'Three versions of the same portrait: mosaic, blur and solid mask. Mosaic and mask carry a green check, blur carries a warning.',
       g3t: 'EXIF metadata — why it has to be 0%',
       g3lead: 'Every photo file carries a hidden record of how and where it was taken.',
       g3a1k: 'What it holds', g3a1: 'Camera and lens, aperture and shutter speed, the exact time, GPS coordinates and sometimes the name of the editing app.',
@@ -1105,6 +1119,7 @@
       g3a3k: 'How to check', g3a3: 'On iPhone open the photo and tap the ⓘ, on Android check Details. An empty location and device line means it worked.',
       g3a4k: 'What GuardPix does', g3a4: 'The pixels are re-encoded into a new JPEG on save, so the metadata is not overwritten but absent from the file.',
       g3tip: 'Removing metadata is not compression. Resolution stays as it is; only the wrapper around the pixels is rebuilt.',
+      g3alt: 'A photo’s location pin, timestamp and aperture icons pass through a shield and come out as a clean photo with no metadata.',
       policyLead: 'Zero server uploads — all processing happens in your browser.',
       policyTitle: 'Privacy policy',
       policyBody: 'Your photo is never sent anywhere. It is loaded into this page, edited on a canvas, and the exported file is written by your browser itself. There is no upload endpoint, no account and no copy of your image on any server, so there is nothing that could leak. The only thing saved is the language you pick, kept in this browser’s local storage.',
@@ -1178,6 +1193,7 @@
       g1a3k: '계기판·차대번호', g1a3: '주행거리나 VIN이 화면에 들어왔다면 번호판과 함께 가립니다.',
       g1a4k: '위치정보', g1a4: '여기서 저장하면 0%. 원본 파일을 그대로 보내면 GPS가 따라갑니다.',
       g1tip: '중고거래 채팅의 ‘원본 사진’ 전송은 촬영정보를 지우지 않습니다. 여기서 저장한 파일을 보내세요.',
+      g1alt: '주차된 흰색 세단의 번호판을 모자이크로 가린 예시 사진. 번호판과 현관 주소 표찰, 택배 상자가 파란 테두리로 표시돼 있습니다.',
       g2t: '아이 사진·SNS에 올리기 전, 모자이크 vs 블러',
       g2lead: '기준은 예쁜 쪽이 아니라 되돌릴 수 있느냐입니다.',
       g2a1k: '모자이크', g2a1: '원본 무늬를 색 블록으로 바꿔 복원이 사실상 불가능합니다. 얼굴·명찰·교복 표찰에 맞습니다.',
@@ -1185,6 +1201,7 @@
       g2a3k: '가리기', g2a3: '검정으로 완전히 덮습니다. 문서·계좌번호처럼 확실히 감춰야 할 때 씁니다.',
       g2a4k: '세이프존', g2a4: '릴스·쇼츠는 아래쪽을 플랫폼 UI가 덮습니다. 켜 두고 피사체가 어디 걸리는지 보세요.',
       g2tip: '아이 사진은 얼굴보다 배경의 학교·학원 이름이 더 위험합니다. 가장자리까지 한 번 훑어보세요.',
+      g2alt: '같은 인물 사진에 모자이크·블러·검정 가리기를 적용한 세 가지 비교. 모자이크와 가리기에는 초록 체크, 블러에는 주의 표시가 붙어 있습니다.',
       g3t: 'EXIF 메타데이터, 왜 0%여야 하나',
       g3lead: '사진 파일에는 눈에 보이지 않는 촬영 기록이 함께 저장됩니다.',
       g3a1k: '무엇이 들어 있나', g3a1: '카메라 기종과 렌즈, 조리개·셔터스피드, 촬영 시각, GPS 좌표, 때로는 편집 앱 이름까지.',
@@ -1192,6 +1209,7 @@
       g3a3k: '확인하는 법', g3a3: '아이폰은 사진 앱에서 ⓘ, 안드로이드는 상세정보에서 위치와 기기가 비어 있으면 성공입니다.',
       g3a4k: '저장 방식', g3a4: '픽셀을 새 JPEG으로 다시 인코딩합니다. 메타데이터를 덮어쓰는 게 아니라 파일에 아예 없습니다.',
       g3tip: '메타데이터 삭제는 화질 압축과 다릅니다. 해상도는 그대로 두고 껍데기만 새로 만듭니다.',
+      g3alt: '사진에 담긴 위치 핀·촬영 시각·조리개 정보 아이콘이 방패를 지나 위치정보가 사라진 깨끗한 사진으로 바뀌는 모습입니다.',
       policyLead: '서버 전송 0% — 모든 처리는 브라우저 안에서 끝납니다.',
       policyTitle: '개인정보처리방침',
       policyBody: '사진은 어디로도 전송되지 않습니다. 이 페이지 안에서 불러와 캔버스에서 편집하고, 저장 파일도 브라우저가 직접 만듭니다. 업로드 주소도, 계정도, 서버에 남는 사본도 없으니 유출될 것도 없습니다. 저장되는 설정은 선택한 언어 하나뿐이고, 그것도 이 브라우저의 로컬 저장소에만 남습니다.',
@@ -1354,6 +1372,12 @@
       var k2 = titled[j].getAttribute('data-i18n-title');
       titled[j].setAttribute('title', t(k2));
       titled[j].setAttribute('aria-label', t(k2));
+    }
+    var alted = document.querySelectorAll('[data-i18n-alt]');
+    for (var m = 0; m < alted.length; m++) {
+      var k3 = alted[m].getAttribute('data-i18n-alt');
+      var v3 = t(k3);
+      if (v3 != null) alted[m].setAttribute('alt', v3);
     }
     var lbtns = document.querySelectorAll('.lang-btn');
     for (var k = 0; k < lbtns.length; k++) {
