@@ -3,12 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>GuardPix(가드픽스) — 무료 사진 모자이크·위치정보(EXIF) 삭제 | 번호판·얼굴 가리기</title>
-<meta name="description" content="가드픽스(GuardPix) — 얼굴·번호판 모자이크·블러, EXIF·GPS 위치정보 삭제, SNS 여백·세이프존까지 무료. 사진을 서버에 올리지 않고 브라우저에서 바로 처리하는 툴. Free online photo mosaic, blur faces, EXIF and GPS metadata remover.">
-<meta name="keywords" content="GuardPix, 가드픽스, 가드픽, 무료 사진 모자이크, 사진 모자이크, 번호판 모자이크, 번호판 가리기, 얼굴 가리기, 얼굴 블러, 사진 블러, 사진 위치정보 삭제, 메타데이터 지우기, EXIF 제거, GPS 정보 삭제, SNS 여백, 세이프존, 인스타 여백, 쇼츠 세이프존, free photo mosaic, blur faces, license plate redaction, EXIF remover, strip photo metadata">
+<title>GuardPix(가드픽스) — 무료 사진 개인정보·메타 삭제 | 모자이크·위치정보 지우기</title>
+<meta name="description" content="가드픽스(GuardPix) — 무료 사진 개인정보 삭제. 사진 메타 삭제(메타데이터·EXIF), 사진 위치정보 지우기, 얼굴·번호판 모자이크·블러, SNS 여백·세이프존까지. 사진을 서버에 올리지 않고 브라우저에서 바로 처리합니다. Free online photo mosaic, blur faces, EXIF remover.">
+<meta name="keywords" content="GuardPix, 가드픽스, 가드픽, 사진 개인정보 삭제, 사진 개인정보 가리기, 사진 메타 삭제, 사진 메타데이터 삭제, 사진 정보 지우기, 사진 위치정보 지우기, 무료 사진 모자이크, 사진 모자이크, 번호판 모자이크, 번호판 가리기, 얼굴 가리기, 얼굴 블러, 사진 블러, 사진 위치정보 삭제, 메타데이터 지우기, EXIF 제거, GPS 정보 삭제, SNS 여백, 세이프존, 인스타 여백, 쇼츠 세이프존, free photo mosaic, blur faces, license plate redaction, EXIF remover, strip photo metadata">
 <meta name="theme-color" content="#ffffff">
-<meta property="og:title" content="GuardPix(가드픽스) — 무료 사진 모자이크·번호판·얼굴 가리기·EXIF 삭제">
-<meta property="og:description" content="가드픽스(GuardPix) — 얼굴·번호판 모자이크·블러와 EXIF·GPS 위치정보 삭제, SNS 여백·세이프존까지 무료로. 사진을 서버에 올리지 않고 기기 안에서 바로 처리합니다. Free online photo mosaic, blur faces, EXIF remover.">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180">
+<meta property="og:title" content="GuardPix(가드픽스) — 무료 사진 개인정보·메타 삭제 | 모자이크·위치정보 지우기">
+<meta property="og:description" content="가드픽스(GuardPix) — 무료 사진 개인정보 삭제. 사진 메타 삭제(메타데이터·EXIF), 사진 위치정보 지우기, 얼굴·번호판 모자이크·블러, SNS 여백·세이프존까지. 사진을 서버에 올리지 않고 브라우저에서 바로 처리합니다. Free online photo mosaic, blur faces, EXIF remover.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://guardpix.pages.dev/">
 <meta property="og:site_name" content="GuardPix">
@@ -18,8 +21,8 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="GuardPix(가드픽스) — 무료 사진 모자이크·번호판·얼굴 가리기·EXIF 삭제">
-<meta name="twitter:description" content="가드픽스(GuardPix) — 얼굴·번호판 모자이크·블러와 EXIF·GPS 위치정보 삭제, SNS 여백·세이프존까지 무료로. 사진을 서버에 올리지 않고 기기 안에서 바로 처리합니다. Free online photo mosaic, blur faces, EXIF remover.">
+<meta name="twitter:title" content="GuardPix(가드픽스) — 무료 사진 개인정보·메타 삭제 | 모자이크·위치정보 지우기">
+<meta name="twitter:description" content="가드픽스(GuardPix) — 무료 사진 개인정보 삭제. 사진 메타 삭제(메타데이터·EXIF), 사진 위치정보 지우기, 얼굴·번호판 모자이크·블러, SNS 여백·세이프존까지. 사진을 서버에 올리지 않고 브라우저에서 바로 처리합니다. Free online photo mosaic, blur faces, EXIF remover.">
 <meta name="twitter:image" content="https://guardpix.pages.dev/og.png">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://guardpix.pages.dev/">
@@ -32,7 +35,7 @@
   "alternateName": ["가드픽스", "가드픽", "guardpix"],
   "url": "https://guardpix.pages.dev/",
   "image": "https://guardpix.pages.dev/og.png",
-  "description": "얼굴·번호판 모자이크와 블러, 가리기, EXIF·GPS 위치정보 삭제, SNS 여백·세이프존을 제공하는 무료 사진 편집 웹툴. 사진을 서버에 올리지 않고 브라우저에서 바로 처리합니다. Free online photo mosaic, blur and mask tool that removes EXIF and GPS metadata locally in the browser.",
+  "description": "가드픽스(GuardPix)는 사진 개인정보 삭제와 사진 메타 삭제(메타데이터·EXIF), 사진 위치정보 지우기, 얼굴·번호판 모자이크와 블러, 가리기, SNS 여백·세이프존을 제공하는 무료 사진 편집 웹툴입니다. 사진을 서버에 올리지 않고 브라우저에서 바로 처리합니다. Free online photo mosaic, blur and mask tool that removes EXIF and GPS metadata locally in the browser.",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Any",
   "browserRequirements": "Requires JavaScript. Works in Safari and Chrome on iPhone, Android and desktop.",
@@ -47,8 +50,8 @@
     "priceCurrency": "KRW"
   },
   "featureList": [
-    "사진 모자이크·블러·가림 브러시 (Photo mosaic, blur and mask brush)",
-    "EXIF·GPS 위치정보 등 메타데이터 삭제 (Strip EXIF, GPS and camera metadata)",
+    "사진 모자이크·블러·가림 브러시 — 얼굴·번호판 가리기 (Photo mosaic, blur and mask brush)",
+    "사진 메타 삭제·사진 개인정보 삭제 — EXIF·GPS 위치정보 등 메타데이터 지우기 (Strip EXIF, GPS and camera metadata)",
     "SNS 여백·세이프존 미리보기 — 인스타 4:5·1:1, 릴스·쇼츠 9:16, 유튜브 16:9 (SNS safe-zone frame)",
     "서버 업로드 없는 100% 브라우저 내 처리 (100% local processing, no upload)"
   ]
