@@ -169,7 +169,7 @@
       "name": "영상의 위치정보도 지울 수 있나요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "네. 영상 위치정보 탭에서 MP4·MOV를 불러오면 위치정보·촬영 기기·촬영 일시 같은 메타데이터를 찾아 지웁니다. 다시 인코딩하지 않고 메타데이터 영역만 비우기 때문에 화질 손실이 없고 파일 크기도 그대로입니다."
+        "text": "네. 상단의 영상 스위치에서 MP4·MOV를 불러오면 위치정보·촬영 기기·촬영 일시 같은 메타데이터를 찾아 지웁니다. 다시 인코딩하지 않고 메타데이터 영역만 비우기 때문에 화질 손실이 없고 파일 크기도 그대로입니다."
       }
     },
     {
@@ -177,7 +177,7 @@
       "name": "Can I remove location data from videos too?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. Open an MP4 or MOV in the Video GPS tab and GuardPix finds and clears location, camera and timestamp metadata. Nothing is re-encoded — only the metadata boxes are emptied — so the picture quality and file size stay exactly the same."
+        "text": "Yes. Switch to Video at the top of the page and open an MP4 or MOV; GuardPix finds and clears location, camera and timestamp metadata. Nothing is re-encoded — only the metadata boxes are emptied — so the picture quality and file size stay exactly the same."
       }
     }
   ]
@@ -230,9 +230,9 @@
   .topbar-wrap{padding-top:env(safe-area-inset-top)}
   .topbar{
     max-width:var(--max);margin:0 auto;padding:0 18px;height:58px;
-    display:flex;align-items:center;gap:12px;
+    display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;
   }
-  .brand{display:flex;align-items:center;gap:9px;min-width:0;flex:0 0 auto}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0;justify-self:start}
   .logo{width:25px;height:25px;flex:0 0 auto;display:block}
   .wordmark{font-size:16.5px;font-weight:700;letter-spacing:-.025em;white-space:nowrap}
   .badge-local{
@@ -244,12 +244,42 @@
   .badge-local svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
   .badge-local .sm{display:none}
   .file-chip{
-    flex:1 1 auto;min-width:0;text-align:center;
-    font-size:12.5px;color:var(--muted);font-weight:500;
+    min-width:0;font-size:12px;color:var(--muted);font-weight:550;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    padding:0 8px;
   }
-  .top-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto}
+  .stage > .file-chip{padding:2px 4px 9px}
+  @media(max-width:759px){.stage > .file-chip{display:none}}
+  .top-actions{display:flex;align-items:center;gap:8px;justify-self:end;min-width:0}
+
+  /* photo / video sliding switch (top center) */
+  .kind-switch{
+    position:relative;display:flex;align-items:stretch;
+    width:236px;height:46px;padding:3px;border-radius:999px;justify-self:center;
+    background:#e8e8ee;border:1px solid rgba(16,17,20,.06);
+    box-shadow:inset 0 1px 2px rgba(16,17,20,.07);
+    user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  }
+  .kind-thumb{
+    position:absolute;top:3px;left:3px;width:calc(50% - 3px);height:calc(100% - 6px);
+    border-radius:999px;background:#fff;pointer-events:none;
+    box-shadow:0 1px 2px rgba(16,17,20,.12),0 3px 8px -2px rgba(16,17,20,.2),0 0 0 .5px rgba(16,17,20,.04);
+    transition:transform .25s cubic-bezier(.22,1,.36,1);
+    will-change:transform;
+  }
+  .kind-switch.is-video .kind-thumb{transform:translateX(100%)}
+  .kind-btn{
+    position:relative;z-index:1;flex:1 1 0;min-width:0;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    border:0;background:transparent;color:var(--muted);
+    font-size:13.5px;font-weight:650;letter-spacing:-.01em;
+    border-radius:999px;padding:0 8px;cursor:pointer;
+    transition:color .2s ease;
+  }
+  .kind-btn svg{width:16px;height:16px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+  .kind-btn.active{color:var(--text)}
+  .kind-btn:not(.active):hover{color:#3b3b44}
+  .kind-btn:active svg{transform:scale(.88)}
+  .kind-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .lang-seg{display:flex;background:var(--surface-3);padding:3px;border-radius:9px;gap:2px}
   .lang-btn{
     border:0;background:transparent;color:var(--muted);
@@ -633,7 +663,7 @@
 
   /* ---------- video location tab ---------- */
   .seg-btn{white-space:nowrap}
-  .viewport.video-mode{padding:12px;display:block;overflow:hidden}
+  .viewport.video-mode{padding:10px;display:block;overflow:hidden}
   .viewport.video-mode > .toolbar,
   .viewport.video-mode > #mainCanvas,
   .viewport.video-mode > .empty,
@@ -649,6 +679,7 @@
     text-align:center;padding:22px 18px;cursor:pointer;transition:background .15s,border-color .15s;
   }
   .video-drop:hover,.video-drop.drag{background:#eef3fb;border-color:#bccbe4}
+  body.is-dragging .empty,body.is-dragging .video-drop{background:#eef3fb;border-color:#bccbe4}
   .video-drop .empty-actions{margin-top:14px}
   .video-limit{margin:12px 0 0;font-size:10.5px;color:var(--muted-2)}
   .video-card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:12px}
@@ -688,10 +719,12 @@
   .vinfo-detail{font-size:10.8px;line-height:1.5;color:var(--muted);word-break:break-word;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .hint.warn{color:var(--amber)}
   @media(max-width:759px){
-    .viewport.video-mode{height:auto;min-height:260px;overflow:visible;padding:10px}
+    .viewport.video-mode{height:auto;min-height:300px;overflow:visible;padding:10px}
+    .viewport.video-mode:not(.has-video){height:min(56dvh,470px)}
     .video-stage{height:auto}
-    .vc-preview{flex:0 0 auto;height:200px}
-    .video-drop{padding:30px 16px}
+    .viewport.video-mode:not(.has-video) .video-stage{height:100%}
+    .vc-preview{flex:0 0 auto;height:190px}
+    .video-drop{padding:22px 16px}
   }
 
   /* toast */
@@ -705,8 +738,20 @@
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
+  @media(max-width:799px){
+    .topbar{
+      grid-template-columns:minmax(0,1fr) auto;
+      grid-template-areas:"brand actions" "switch switch";
+      height:auto;padding:4px 12px 9px;gap:5px 8px;
+    }
+    .brand{grid-area:brand}
+    .top-actions{grid-area:actions}
+    .kind-switch{grid-area:switch;width:min(320px,100%);height:54px;padding:4px}
+    .kind-thumb{top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px)}
+    .kind-btn{font-size:14.5px;gap:7px}
+    .kind-btn svg{width:17px;height:17px}
+  }
   @media(max-width:600px){
-    .topbar{padding:0 12px;gap:8px;height:54px}
     .badge-local .lg{display:none}
     .badge-local .sm{display:inline}
     .badge-local{font-size:10.5px;padding:3px 7px}
@@ -745,7 +790,17 @@
         <span class="sm" data-i18n="badgeShort">100% Local</span>
       </span>
     </div>
-    <div class="file-chip hidden" id="fileChip"></div>
+    <div class="kind-switch" id="kindSwitch" role="tablist" aria-label="사진·영상 전환" data-i18n-aria="kindLabel">
+      <span class="kind-thumb" aria-hidden="true"></span>
+      <button type="button" class="kind-btn active" id="kindPhoto" role="tab" aria-selected="true" data-kind="photo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 8.4h2.9l1.5-2.2h6.8l1.5 2.2h2.9a1.3 1.3 0 0 1 1.3 1.3v7.9a1.3 1.3 0 0 1-1.3 1.3H4.2a1.3 1.3 0 0 1-1.3-1.3V9.7a1.3 1.3 0 0 1 1.3-1.3Z"/><circle cx="12" cy="13.6" r="3.1"/></svg>
+        <span data-i18n="kindPhoto">사진</span>
+      </button>
+      <button type="button" class="kind-btn" id="kindVideo" role="tab" aria-selected="false" data-kind="video" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.2" width="12.4" height="11.6" rx="2.2"/><path d="m15.4 10.7 5-2.9v8.4l-5-2.9"/></svg>
+        <span data-i18n="kindVideo">영상</span>
+      </button>
+    </div>
     <div class="top-actions">
       <div class="lang-seg" role="group" aria-label="Language">
         <button type="button" class="lang-btn" data-lang="ko">KR</button>
@@ -763,6 +818,7 @@
   <div class="studio">
 
     <section class="stage">
+      <div class="file-chip hidden" id="fileChip"></div>
       <div class="viewport" id="viewport">
         <canvas id="mainCanvas" aria-label="Photo canvas"></canvas>
 
@@ -922,7 +978,7 @@
         <div class="insp-title-row">
           <h2 id="inspTitle">Privacy Toolkit</h2>
         </div>
-        <div class="seg" role="tablist">
+        <div class="seg" id="inspTabs" role="tablist">
           <button type="button" class="seg-btn active" id="segPrivacy">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 5.4 5.7v5.5c0 4.1 2.7 7.4 6.6 9 3.9-1.6 6.6-4.9 6.6-9V5.7L12 3.2Z"/></svg>
             <span data-i18n="segPrivacy">Privacy</span>
@@ -930,10 +986,6 @@
           <button type="button" class="seg-btn" id="segFrame">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5" width="17.2" height="14" rx="2.2"/><path d="M3.4 9.4h17.2M3.4 14.6h17.2"/></svg>
             <span data-i18n="segFrame">Frame</span>
-          </button>
-          <button type="button" class="seg-btn" id="segVideo">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5.6" width="12.6" height="12.8" rx="2.2"/><path d="m15.8 10.6 4.6-2.8v8.4l-4.6-2.8"/></svg>
-            <span data-i18n="segVideo">Video GPS</span>
           </button>
         </div>
       </div>
@@ -1213,7 +1265,7 @@
 
 <div class="toast" id="toast"></div>
 <input type="file" id="fileInput" accept="image/*" hidden>
-<input type="file" id="videoInput" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v" hidden>
+<input type="file" id="videoInput" accept="video/mp4,video/quicktime,video/x-m4v,.mp4,.mov,.m4v" hidden>
 
 <script>
 (function () {
@@ -1225,7 +1277,8 @@
   var STR = {
     en: {
       badge: '100% Local Processing', badgeShort: '100% Local',
-      upload: 'Upload', replace: 'Replace',
+      upload: 'Upload photo', replace: 'Replace',
+      kindPhoto: 'Photo', kindVideo: 'Video', kindLabel: 'Switch between photo and video',
       dropTitle: 'Drop a photo to start',
       dropSub: 'JPG · PNG · WebP — nothing leaves your device',
       choose: 'Choose photo', sample: 'Try with sample photo',
@@ -1279,7 +1332,7 @@
       q6: 'Does it work on an iPhone?',
       a6: 'Yes, in Safari and Chrome. One finger draws, two fingers pinch to zoom and pan up to 4.5×. You only need an internet connection to open the page — once loaded, all editing and saving happen right on your device.',
       q7: 'Can I remove location data from videos too?',
-      a7: 'Yes. Open an MP4 or MOV in the Video GPS tab and GuardPix finds and clears location, camera and timestamp metadata. Nothing is re-encoded — only the metadata boxes are emptied — so the picture quality and file size stay exactly the same.',
+      a7: 'Yes. Switch to Video at the top of the page and open an MP4 or MOV; GuardPix finds and clears location, camera and timestamp metadata. Nothing is re-encoded — only the metadata boxes are emptied — so the picture quality and file size stay exactly the same.',
       guideTitle: 'How to use it & what to check first',
       guideSub: 'Thirty seconds of checking before a photo goes up beats an hour of cleaning up afterwards.',
       s1t: 'Open a photo', s1b: 'JPG, PNG or WebP, decoded on your own device',
@@ -1315,12 +1368,12 @@
       policyBody: 'Your photo is never sent anywhere. It is loaded into this page, edited on a canvas, and the exported file is written by your browser itself. There is no upload endpoint, no account and no copy of your image on any server, so there is nothing that could leak. The only thing saved is the language you pick, kept in this browser’s local storage.',
       footNote: 'Free photo mosaic & metadata remover · no account needed',
       footMade: 'All processing happens on your device',
-      segVideo: 'Video GPS', videoTitle: 'Video GPS',
+      videoTitle: 'Video GPS',
       vUpload: 'Upload video',
       vDropTitle: 'Drop a video to start',
       noVideo: 'No video loaded',
-      vDropSub: 'No re-encoding · 0% quality loss · nothing leaves your device · MP4/MOV',
-      vChoose: 'Choose video',
+      vDropSub: 'MP4 · MOV — no re-encoding · 0% quality loss · nothing leaves your device',
+      vChoose: 'Load video',
       vLimit: 'Best for MP4/MOV up to 500 MB',
       vReading: 'Reading the video…',
       vFileInfo: 'Video Info', vName: 'File name', vSize: 'Size', vFormat: 'Format',
@@ -1332,7 +1385,7 @@
       vPreviewLabel: 'Video loaded',
       vSave: 'Strip & Save Video', vSaveHint: 'Lossless — no re-encoding · same file size',
       vProcessing: 'Stripping location data…',
-      vDoneTitle: 'Location & camera data 0% removed · 0% quality loss',
+      vDoneTitle: 'Location & camera info removed · 0% quality loss',
       vDoneTime: 'Processed in {ms} ms', vDoneNone: 'nothing to remove, saved as-is', vDoneCount: '{n} metadata fields removed',
       vSavedToast: 'Clean video saved to your device',
       vBadFormat: 'Only MP4 or MOV videos can be opened.',
@@ -1341,6 +1394,7 @@
     ko: {
       badge: '100% 기기 내 처리', badgeShort: '100% 로컬',
       upload: '사진 불러오기', replace: '사진 교체',
+      kindPhoto: '사진', kindVideo: '영상', kindLabel: '사진과 영상 모드 전환',
       dropTitle: '사진을 끌어다 놓으세요',
       dropSub: 'JPG · PNG · WebP — 서버로 전송되지 않습니다',
       choose: '사진 선택', sample: '예시 사진으로 체험',
@@ -1394,7 +1448,7 @@
       q6: '아이폰에서도 되나요?',
       a6: '네, Safari와 Chrome에서 됩니다. 한 손가락으로 칠하고, 두 손가락으로 최대 4.5배까지 확대·이동할 수 있습니다. 처음 페이지를 열 때만 인터넷이 필요하고, 열린 뒤에는 서버 전송 없이 기기 안에서 바로 편집·저장됩니다.',
       q7: '영상의 위치정보도 지울 수 있나요?',
-      a7: '네. 영상 위치정보 탭에서 MP4·MOV를 불러오면 위치정보·촬영 기기·촬영 일시 같은 메타데이터를 찾아 지웁니다. 다시 인코딩하지 않고 메타데이터 영역만 비우기 때문에 화질 손실이 없고 파일 크기도 그대로입니다.',
+      a7: '네. 상단의 영상 스위치에서 MP4·MOV를 불러오면 위치정보·촬영 기기·촬영 일시 같은 메타데이터를 찾아 지웁니다. 다시 인코딩하지 않고 메타데이터 영역만 비우기 때문에 화질 손실이 없고 파일 크기도 그대로입니다.',
       guideTitle: '사용 가이드 & 개인정보 체크리스트',
       guideSub: '올리기 전 30초 점검이, 나중에 지우는 한 시간보다 낫습니다.',
       s1t: '사진 불러오기', s1b: 'JPG·PNG·WebP, 기기 안에서만 열립니다',
@@ -1430,12 +1484,12 @@
       policyBody: '가드픽스(GuardPix)는 사진을 어디로도 전송하지 않습니다. 이 페이지 안에서 불러와 캔버스에서 편집하고, 저장 파일도 브라우저가 직접 만듭니다. 업로드 주소도, 계정도, 서버에 남는 사본도 없으니 유출될 것도 없습니다. 저장되는 설정은 선택한 언어 하나뿐이고, 그것도 이 브라우저의 로컬 저장소에만 남습니다.',
       footNote: '무료 사진 모자이크 · 위치정보 삭제 · 회원가입 없음',
       footMade: '모든 처리는 기기 안에서',
-      segVideo: '영상 위치정보', videoTitle: '영상 위치정보',
+      videoTitle: '영상 위치정보',
       vUpload: '영상 불러오기',
       vDropTitle: '영상을 끌어다 놓으세요',
       noVideo: '불러온 영상 없음',
-      vDropSub: '재인코딩 없이 화질 손실 0% · 서버 전송 없음 · MP4/MOV 지원',
-      vChoose: '영상 선택',
+      vDropSub: 'MP4 · MOV — 재인코딩 없이 화질 손실 0% · 서버 전송 없음',
+      vChoose: '영상 불러오기',
       vLimit: '500MB 이하 MP4·MOV 권장',
       vReading: '영상을 확인하는 중…',
       vFileInfo: '영상 정보', vName: '파일 이름', vSize: '크기', vFormat: '형식',
@@ -1447,7 +1501,7 @@
       vPreviewLabel: '영상 불러옴',
       vSave: '위치정보 삭제 후 저장', vSaveHint: '재인코딩 없이 화질 손실 0% · 파일 크기 그대로',
       vProcessing: '위치정보를 지우는 중…',
-      vDoneTitle: '위치정보·촬영정보 0% 제거 완료 · 화질 손실 0%',
+      vDoneTitle: '위치·촬영 정보 제거 완료 · 화질 손실 0%',
       vDoneTime: '처리 시간 {ms} ms', vDoneNone: '지울 정보가 없어 원본 그대로 저장', vDoneCount: '메타데이터 {n}개 제거',
       vSavedToast: '깨끗한 영상이 저장되었어요',
       vBadFormat: 'MP4 또는 MOV 영상만 열 수 있어요.',
@@ -1492,6 +1546,7 @@
   var safezone = $('safezone');
   var segPrivacy = $('segPrivacy');
   var segFrame = $('segFrame');
+  var inspTabs = $('inspTabs');
   var panelPrivacy = $('panelPrivacy');
   var panelFrame = $('panelFrame');
   var inspTitle = $('inspTitle');
@@ -1517,7 +1572,9 @@
   var szState = $('szState');
   var centerBtn = $('centerBtn');
   var toastEl = $('toast');
-  var segVideo = $('segVideo');
+  var kindSwitch = $('kindSwitch');
+  var kindPhoto = $('kindPhoto');
+  var kindVideo = $('kindVideo');
   var panelVideo = $('panelVideo');
   var saveHint = $('saveHint');
   var videoSaveBtn = $('videoSaveBtn');
@@ -1587,6 +1644,7 @@
   var edited = false;
 
   var mode = 'privacy';
+  var lastPhotoMode = 'privacy';
   var brushType = 'mosaic';
   var brushSize = 34;
   var mosaicBlock = 12;
@@ -1648,6 +1706,12 @@
       var k3 = alted[m].getAttribute('data-i18n-alt');
       var v3 = t(k3);
       if (v3 != null) alted[m].setAttribute('alt', v3);
+    }
+    var labelled = document.querySelectorAll('[data-i18n-aria]');
+    for (var q = 0; q < labelled.length; q++) {
+      var k4 = labelled[q].getAttribute('data-i18n-aria');
+      var v4 = t(k4);
+      if (v4 != null) labelled[q].setAttribute('aria-label', v4);
     }
     var lbtns = document.querySelectorAll('.lang-btn');
     for (var k = 0; k < lbtns.length; k++) {
@@ -2299,6 +2363,7 @@
     var has = !!(vidState.file && a && a.ok);
     var busy = !!vidState.busy;
 
+    viewport.classList.toggle('has-video', has);
     videoDrop.classList.toggle('hidden', has);
     videoCard.classList.toggle('hidden', !has);
     vDropTitle.textContent = (busy && !has) ? t('vReading') : t('vDropTitle');
@@ -2643,6 +2708,30 @@
     }
     renderFramePreview();
     updateHeaderChip();
+  }
+
+  function looksVideoFile(file) {
+    if (!file) return false;
+    return /^video\/(mp4|quicktime|x-m4v)$/i.test(file.type || '') || /\.(mp4|mov|m4v)$/i.test(file.name || '');
+  }
+  function looksImageFile(file) {
+    if (!file) return false;
+    return /^image\//i.test(file.type || '') || /\.(jpe?g|png|webp|hei[cf])$/i.test(file.name || '');
+  }
+  /* One doorway for every file: a video slides the switch to 영상, a photo slides it back to 사진. */
+  function routeFile(file) {
+    if (!file) return;
+    if (looksVideoFile(file)) {
+      if (mode !== 'video') setMode('video');
+      handleVideoFile(file);
+    } else if (looksImageFile(file)) {
+      if (mode === 'video') setMode(lastPhotoMode || 'privacy');
+      handleFile(file);
+    } else if (mode === 'video') {
+      handleVideoFile(file);
+    } else {
+      handleFile(file);
+    }
   }
 
   function handleFile(file) {
@@ -3592,6 +3681,17 @@
     tbReset.disabled = !hasImage;
   }
 
+  function updateKindSwitch() {
+    var isVideo = (mode === 'video');
+    kindSwitch.classList.toggle('is-video', isVideo);
+    kindPhoto.classList.toggle('active', !isVideo);
+    kindVideo.classList.toggle('active', isVideo);
+    kindPhoto.setAttribute('aria-selected', !isVideo ? 'true' : 'false');
+    kindVideo.setAttribute('aria-selected', isVideo ? 'true' : 'false');
+    kindPhoto.setAttribute('tabindex', isVideo ? '-1' : '0');
+    kindVideo.setAttribute('tabindex', isVideo ? '0' : '-1');
+  }
+
   function setMode(next) {
     if (next === mode) return;
     finishStroke();
@@ -3605,6 +3705,7 @@
     }
 
     mode = next;
+    if (next !== 'video') lastPhotoMode = next;
     zoom = 1; panX = 0; panY = 0;
     applyTransform();
     if (next !== 'privacy') { cancelBlurBuild(); cancelCacheWarm(); }
@@ -3617,7 +3718,8 @@
     panelVideo.classList.toggle('hidden', !isVideo);
     segPrivacy.classList.toggle('active', isPrivacy);
     segFrame.classList.toggle('active', isFrame);
-    segVideo.classList.toggle('active', isVideo);
+    inspTabs.classList.toggle('hidden', isVideo);
+    updateKindSwitch();
     viewport.classList.toggle('video-mode', isVideo);
     videoStage.classList.toggle('hidden', !isVideo);
     saveBtn.classList.toggle('hidden', isVideo);
@@ -4035,34 +4137,35 @@
   });
   fileInput.addEventListener('change', function (e) {
     var file = e.target.files && e.target.files[0];
-    handleFile(file);
+    routeFile(file);
     fileInput.value = '';
   });
 
-  /* drag & drop */
+  /* drag & drop — anywhere on the page; the file type picks the mode */
+  function clearDragVisual() {
+    viewport.style.background = '';
+    videoDrop.classList.remove('drag');
+    document.body.classList.remove('is-dragging');
+  }
   ['dragenter', 'dragover'].forEach(function (evt) {
-    viewport.addEventListener(evt, function (e) {
+    window.addEventListener(evt, function (e) {
       e.preventDefault();
+      if (e.dataTransfer) { try { e.dataTransfer.dropEffect = 'copy'; } catch (err) {} }
       viewport.style.background = 'rgba(10,114,240,.06)';
       if (mode === 'video') videoDrop.classList.add('drag');
+      document.body.classList.add('is-dragging');
     });
   });
-  ['dragleave', 'drop'].forEach(function (evt) {
-    viewport.addEventListener(evt, function (e) {
-      e.preventDefault();
-      viewport.style.background = '';
-      videoDrop.classList.remove('drag');
-    });
+  window.addEventListener('dragleave', function (e) {
+    if (!e.relatedTarget) clearDragVisual();
   });
-  viewport.addEventListener('drop', function (e) {
+  window.addEventListener('drop', function (e) {
     e.preventDefault();
+    clearDragVisual();
     var dt = e.dataTransfer;
     if (!dt || !dt.files || !dt.files.length) return;
-    if (mode === 'video') handleVideoFile(dt.files[0]);
-    else handleFile(dt.files[0]);
+    routeFile(dt.files[0]);
   });
-  window.addEventListener('dragover', function (e) { e.preventDefault(); });
-  window.addEventListener('drop', function (e) { e.preventDefault(); });
 
   /* toolbar */
   [tbMosaic, tbBlur, tbMask].forEach(function (btn) {
@@ -4116,10 +4219,26 @@
   blurRange.addEventListener('input', onBlurRangeChange);
   blurRange.addEventListener('change', onBlurRangeChange);
 
-  /* mode tabs */
+  /* mode tabs: photo sub-tabs (가리기 | 여백) + header 사진 | 영상 switch */
   segPrivacy.addEventListener('click', function () { setMode('privacy'); });
   segFrame.addEventListener('click', function () { setMode('frame'); });
-  segVideo.addEventListener('click', function () { setMode('video'); });
+  kindPhoto.addEventListener('click', function () {
+    if (mode === 'video') setMode(lastPhotoMode || 'privacy');
+  });
+  kindVideo.addEventListener('click', function () {
+    if (mode !== 'video') setMode('video');
+  });
+  kindSwitch.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    if (e.key === 'ArrowRight' && mode !== 'video') {
+      setMode('video');
+      kindVideo.focus();
+    } else if (e.key === 'ArrowLeft' && mode === 'video') {
+      setMode(lastPhotoMode || 'privacy');
+      kindPhoto.focus();
+    }
+  });
 
   /* video location tab */
   videoChooseBtn.addEventListener('click', function (e) {
@@ -4131,7 +4250,7 @@
   });
   videoInput.addEventListener('change', function (e) {
     var f = e.target.files && e.target.files[0];
-    handleVideoFile(f);
+    routeFile(f);
     videoInput.value = '';
   });
   videoSaveBtn.addEventListener('click', saveCleanVideo);
@@ -4268,6 +4387,7 @@
 
     updateSzToggle();
     updateToolAvailability();
+    updateKindSwitch();
     updateHeaderChip();
     updateMetaUI();
     updateVideoUI();
