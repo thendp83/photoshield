@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>GuardPix(가드픽스) — 증명사진 규격 맞추기(여권·운전면허 413×531px, 큐넷 200KB, 상공회의소 50KB, US Visa 600×600) | 사진 모자이크·위치정보 삭제</title>
-<meta name="description" content="가드픽스(GuardPix) — 증명사진 규격 맞추기(여권·운전면허 413×531px, 큐넷 200KB, 상공회의소 50KB, US Visa 600×600)와 무료 사진·영상 개인정보 삭제. 비율 고정 크롭·정수리/눈/턱 가이드·자동 용량 압축·위치정보 0%, 사진 메타 삭제(EXIF)·위치정보 지우기, 영상(MP4·MOV) 위치정보 삭제, 얼굴·번호판 모자이크·블러, SNS 여백·세이프존까지 서버에 올리지 않고 브라우저에서 바로 처리합니다. Free ID photo cropper 413×531 px, photo mosaic, EXIF remover and lossless video metadata remover.">
+<title>GuardPix(가드픽스) — 사진 모자이크·위치정보 삭제, 증명사진 사이즈·용량 맞추기, 영상 GPS 제거</title>
+<meta name="description" content="가드픽스(GuardPix) 무료 웹툴 — 얼굴·번호판 모자이크·블러, 사진 EXIF·위치정보 삭제, 여권·운전면허·미국 비자 증명사진 사이즈·용량 맞추기, MP4·MOV 영상 GPS 제거(화질 손실 0%), SNS 여백·세이프존까지 서버 업로드 없이 브라우저에서 바로 처리합니다.">
 <meta name="keywords" content="GuardPix, 가드픽스, 가드픽, 증명사진 규격, 증명사진 규격 맞추기, 여권사진 413×531, 여권 사진 규격, 여권 사진 500KB, 운전면허 사진 규격, 주민등록증 사진 규격, 증명사진 용량 줄이기, 증명사진 압축, 큐넷 증명사진 200KB, 대한상공회의소 증명사진 50KB, 토익 증명사진, 미국 비자 사진 600×600, ID photo cropper, passport photo 413x531, US visa photo 600x600, ID photo 200KB, 사진 개인정보 삭제, 사진 개인정보 가리기, 사진 메타 삭제, 사진 메타데이터 삭제, 사진 정보 지우기, 사진 위치정보 지우기, 영상 위치정보 삭제, 동영상 위치정보 삭제, 영상 메타데이터 삭제, 동영상 메타데이터 삭제, MP4 위치정보 삭제, MOV 위치정보 삭제, 무료 사진 모자이크, 사진 모자이크, 번호판 모자이크, 번호판 가리기, 얼굴 가리기, 얼굴 블러, 사진 블러, 사진 위치정보 삭제, 메타데이터 지우기, EXIF 제거, GPS 정보 삭제, SNS 여백, 세이프존, 인스타 여백, 쇼츠 세이프존, free photo mosaic, blur faces, license plate redaction, EXIF remover, strip photo metadata, video metadata remover, remove video location, strip video metadata, MP4 GPS remover">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="./favicon.ico" sizes="any">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180">
-<meta property="og:title" content="GuardPix(가드픽스) — 증명사진 규격 맞추기(여권·운전면허 413×531px, 큐넷 200KB, 상공회의소 50KB, US Visa 600×600) | 사진 모자이크·위치정보 삭제">
-<meta property="og:description" content="가드픽스(GuardPix) — 증명사진 규격 맞추기(여권·운전면허 413×531px, 큐넷 200KB, 상공회의소 50KB, US Visa 600×600)와 무료 사진·영상 개인정보 삭제. 비율 고정 크롭·정수리/눈/턱 가이드·자동 용량 압축·위치정보 0%, 사진 메타 삭제(EXIF)·위치정보 지우기, 영상(MP4·MOV) 위치정보 삭제, 얼굴·번호판 모자이크·블러, SNS 여백·세이프존까지 서버에 올리지 않고 브라우저에서 바로 처리합니다. Free ID photo cropper 413×531 px, photo mosaic, EXIF remover and lossless video metadata remover.">
+<meta property="og:title" content="GuardPix(가드픽스) — 사진 모자이크·위치정보 삭제, 증명사진 사이즈·용량 맞추기, 영상 GPS 제거">
+<meta property="og:description" content="가드픽스(GuardPix) 무료 웹툴 — 얼굴·번호판 모자이크·블러, 사진 EXIF·위치정보 삭제, 여권·운전면허·미국 비자 증명사진 사이즈·용량 맞추기, MP4·MOV 영상 GPS 제거(화질 손실 0%), SNS 여백·세이프존까지 서버 업로드 없이 브라우저에서 바로 처리합니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://guardpix.pages.dev/">
 <meta property="og:site_name" content="GuardPix">
@@ -21,8 +21,8 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="GuardPix(가드픽스) — 증명사진 규격 맞추기(여권·운전면허 413×531px, 큐넷 200KB, 상공회의소 50KB, US Visa 600×600) | 사진 모자이크·위치정보 삭제">
-<meta name="twitter:description" content="가드픽스(GuardPix) — 증명사진 규격 맞추기(여권·운전면허 413×531px, 큐넷 200KB, 상공회의소 50KB, US Visa 600×600)와 무료 사진·영상 개인정보 삭제. 비율 고정 크롭·정수리/눈/턱 가이드·자동 용량 압축·위치정보 0%, 사진 메타 삭제(EXIF)·위치정보 지우기, 영상(MP4·MOV) 위치정보 삭제, 얼굴·번호판 모자이크·블러, SNS 여백·세이프존까지 서버에 올리지 않고 브라우저에서 바로 처리합니다. Free ID photo cropper 413×531 px, photo mosaic, EXIF remover and lossless video metadata remover.">
+<meta name="twitter:title" content="GuardPix(가드픽스) — 사진 모자이크·위치정보 삭제, 증명사진 사이즈·용량 맞추기, 영상 GPS 제거">
+<meta name="twitter:description" content="가드픽스(GuardPix) 무료 웹툴 — 얼굴·번호판 모자이크·블러, 사진 EXIF·위치정보 삭제, 여권·운전면허·미국 비자 증명사진 사이즈·용량 맞추기, MP4·MOV 영상 GPS 제거(화질 손실 0%), SNS 여백·세이프존까지 서버 업로드 없이 브라우저에서 바로 처리합니다.">
 <meta name="twitter:image" content="https://guardpix.pages.dev/og.png">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://guardpix.pages.dev/">
